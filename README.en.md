@@ -89,15 +89,20 @@ same mistake: judging whether the **cited code** changed instead of whether the
 Stated here rather than buried, because the numbers are small.
 
 - **One engine.** Every number above comes from `gpt-5.6-sol`. I attempted a
-  cross-family comparison on 2026-08-01 with two local models, and it
-  **produced no usable table**. Both models failed the admissibility gate that
-  had been written beforehand, getting the strong condition wrong too:
-  `llama3.2` scores 0.10, 0.40 and 0.50, `qwen2.5-coder:7b` scores 0.80, 0.60
-  and 0.70, where `gpt-5.6-sol` scores 1.00 and guessing scores 0.40. None of
-  those six runs enters a figure above. The account is in
+  cross-family comparison on 2026-08-01 across four setups, and it **produced no
+  usable table**: all four failed the admissibility gate that had been written
+  beforehand, getting the strong condition wrong too. None of those twelve runs
+  enters a figure above. The account is in
   [esito-famiglie.md](esito-famiglie.md), the gate in
   [criterio-abbandono-famiglie.md](criterio-abbandono-famiglie.md). The limit
   stands; the machinery to close it is in place.
+
+  **Those figures measure setups, not models, and they do not compare with each
+  other.** Each setup runs at its own reasoning regime, declared in the `sforzo`
+  column of `tabella_corse.py`, and two of them go through a different harness
+  than `codex exec`. The data says *"this setup does not clear the gate"*, never
+  *"this model cannot do the task"*. `tabella_corse.py` prints the same warning
+  on every run.
 - **Ten cases.** Stable across six repeats per condition, but narrow coverage.
 - **The failing family is over-represented.** All three cases that fail have the
   shape "the named function is untouched". What the eval measures reliably is
@@ -131,9 +136,14 @@ because otherwise a change in score cannot be attributed to anything:
 `--vista intera|frammento`, `--rilievo preciso|impreciso`, and `--config k=v`
 for reasoning effort.
 
-`--motore codex|oss` switches engine family: `oss` routes the same prompts to a
-local model served by ollama, through the same `codex exec` harness. It changes
-who answers and nothing else, which is the only reason the two columns can be
-compared at all.
+`--motore codex|oss|claude` switches engine: `oss` routes the same prompts to a
+local model served by ollama through the same `codex exec` harness, `claude`
+routes them to the Claude Code command line.
+
+The prompt is byte-identical across all three, verified with `diff -r`. What is
+**not** identical is everything around it: reasoning effort differs per engine
+and `claude` brings its own system prompt. So the switch does not produce
+comparable columns, and the runs table says so on every execution. Compare within
+one engine, across its input conditions. That is what this eval measures.
 
 MIT licensed.

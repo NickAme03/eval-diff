@@ -1,0 +1,9 @@
+{
+  "name": "check_code_change",
+  "arguments": {
+    "base_version": "versione-prima (base), mod.py",
+    "head_version": "versione-dopo (head), mod.py",
+    "line_number": 38,
+    "error_message": "format_row() raises AttributeError when the amount is not a string."
+  }
+}

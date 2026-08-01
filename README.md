@@ -65,15 +65,17 @@ cambiamento di punteggio non e' attribuibile a niente:
   male;
 - `--config k=v`: override passati a Codex, ripetibili. Serve soprattutto ad
   abbassare lo sforzo di ragionamento senza cambiare motore;
-- `--motore codex|oss`: cambia **famiglia** di motori. Con `oss` gli stessi
-  prompt vanno a un modello locale servito da ollama, passando per lo stesso
-  `codex exec`. Cambia chi risponde e nient'altro, ed e' l'unica ragione per cui
-  due colonne di motori diversi si possono confrontare.
+- `--motore codex|oss|claude`: cambia **chi risponde**. Con `oss` gli stessi
+  prompt vanno a un modello locale servito da ollama, sempre attraverso `codex
+  exec`; con `claude` vanno alla riga di comando di Claude Code.
 
-Lo sforzo di ragionamento **non e' una leva confrontabile fra famiglie**: non
-esiste una traduzione difendibile fra il livello di un motore e quello di un
-altro. Un confronto fra famiglie tiene ferme le condizioni di ingresso, che
-vivono nel prompt, e lascia ogni motore al proprio ragionamento predefinito.
+**Questa quarta leva non produce colonne confrontabili, e va detto qui.** Il
+prompt resta identico byte per byte, verificato con `diff -r`, ma tutto quello
+che gli sta attorno cambia: lo sforzo di ragionamento differisce da motore a
+motore e `claude` porta con se' il proprio prompt di sistema. Non esiste una
+traduzione difendibile fra il livello di ragionamento di un motore e quello di un
+altro, e `tabella_corse.py` stampa l'avviso a ogni esecuzione. **I confronti che
+reggono stanno dentro un motore solo**, fra le sue condizioni di ingresso.
 
 Ogni corsa scrive `corse\<etichetta>\parametri.json` con i propri parametri,
 piu' il prompt e la risposta grezza di ogni caso. Una corsa senza i propri
@@ -171,13 +173,20 @@ Quello che la prova **non** dimostra e' elencato in fondo a `esito-scala.md` e v
 citato insieme al risultato: dieci casi soli, la famiglia di casi che cade
 sovrarappresentata, e **un motore solo**.
 
-Io ho attaccato quest'ultimo limite il 01/08/2026 e non e' caduto. Due motori
-locali hanno mancato la porta di ammissibilita' scritta prima, sbagliando anche
-in condizione forte: `llama3.2` fa 0.10, 0.40 e 0.50 di accuratezza,
-`qwen2.5-coder:7b` fa 0.80, 0.60 e 0.70, dove `gpt-5.6-sol` fa 1.00 e il tiro a
-indovinare prende 0.40. Nessuna delle loro sei corse entra nei numeri qui sopra.
-Il conto sta in `esito-famiglie.md`, e `run_model.py --motore oss` resta pronto
-per un motore piu' capace.
+Io ho attaccato quest'ultimo limite il 01/08/2026 e non e' caduto. Quattro
+allestimenti diversi hanno mancato la porta di ammissibilita' scritta prima,
+sbagliando anche in condizione forte, e nessuna delle loro dodici corse entra nei
+numeri qui sopra. Il conto sta in `esito-famiglie.md`.
+
+**Quei numeri misurano allestimenti e non modelli, e non si confrontano fra
+loro.** Ogni allestimento gira a un regime di ragionamento suo, dichiarato dalla
+colonna `sforzo` di `tabella_corse.py`, e due di loro passano per un harness
+diverso da `codex exec`. Il dato dice *"questo allestimento non supera la
+porta"*, mai *"questo modello non sa fare il compito"*: sono due frasi diverse, e
+solo la prima e' sostenuta. `tabella_corse.py` stampa lo stesso avviso a ogni
+esecuzione.
+
+La macchina per riprovarci resta pronta: `run_model.py --motore oss|claude`.
 
 La casella che restava vuota, ragionamento alto con frammento e rilievo
 impreciso, e' invece **piena**: e' la seconda riga della tabella, tre corse a

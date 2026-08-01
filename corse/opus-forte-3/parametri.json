@@ -1,0 +1,7 @@
+{
+  "motore": "claude",
+  "modello": "claude-opus-5",
+  "vista": "intera",
+  "rilievo": "preciso",
+  "config": []
+}

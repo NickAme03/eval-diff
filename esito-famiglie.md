@@ -6,23 +6,55 @@ letto per primo, come sempre.
 
 **Esito in una riga: il confronto e' nullo, e il limite dichiarato da
 `esito-scala.md` resta aperto.** Questo documento non contiene nessuna tabella a
-due famiglie, e non perche' i numeri fossero brutti: i due motori provati non
-hanno passato la porta di ammissibilita', e il criterio vieta di misurare
-qualunque cosa sotto quella porta.
+due famiglie, e non perche' i numeri fossero brutti: nessuno dei quattro
+allestimenti provati ha passato la porta di ammissibilita', e il criterio vieta
+di misurare qualunque cosa sotto quella porta.
 
-Io ho provato due motori locali, in quest'ordine e ognuno dichiarato prima delle
-proprie corse:
+Io ho provato quattro allestimenti, in quest'ordine e ognuno dichiarato prima
+delle proprie corse:
 
-| motore | famiglia | porte aperte | dove si e' fermato |
-|---|---|---|---|
-| `llama3.2`, 3,2 miliardi di parametri | Llama | 1 su 3 | accuratezza 0.10, 0.40, 0.50 in condizione forte |
-| `qwen2.5-coder:7b`, 7 miliardi | Qwen | 2 su 3 | accuratezza 0.80, 0.60, 0.70 in condizione forte |
+| allestimento | famiglia | ragionamento | porte aperte | accuratezza in condizione forte |
+|---|---|---|---|---|
+| `llama3.2` 3,2 miliardi, via `codex exec` | Llama | nessuno | 1 su 3 | 0.10, 0.40, 0.50 |
+| `qwen2.5-coder:7b`, via `codex exec` | Qwen | nessuno | 2 su 3 | 0.80, 0.60, 0.70 |
+| `qwen2.5-coder:14b`, via `codex exec` | Qwen | nessuno | 0 su 3 | 0.56, 0.75, 0.62 |
+| `claude-opus-5`, via `claude -p` | Claude | ignoto | 2 su 3 | 0.40, 0.90, 0.50 |
 
-Per riferimento, `gpt-5.6-sol` fa **1.00 in sei corse su sei** nella stessa
-condizione, e chi tira a indovinare prende **0.40**.
+Io ho speso 12 corse in tutto, 3 per allestimento, sulle 15 che il criterio
+autorizzava per ciascuno.
 
-Io ho speso 6 corse in tutto, 3 per motore, sulle 15 che il criterio autorizzava
-per ciascuno.
+## La riga da leggere prima di tutte le altre
+
+**Questa tabella elenca allestimenti, non modelli, e le sue accuratezze non si
+confrontano fra loro.** La colonna "ragionamento" dice perche': `codex exec` gira
+a sforzo alto, i modelli locali girano a sforzo nullo perche' il provider rifiuta
+i parametri di ragionamento, e per `claude -p` nessuno ha impostato niente,
+quindi il livello e' **ignoto e non e' stato misurato**. A questo si aggiunge che
+le corse di Claude passano per un harness diverso, con il proprio prompt di
+sistema.
+
+Quindi una frase come *"questo modello non sa fare il compito"* qui **non e'
+sostenibile**, e dove l'ho scritta era sbagliata. Quello che i numeri sostengono
+e' *"questo modello, a questo regime di ragionamento, dentro questo harness, non
+supera la porta"*. La differenza non e' una cautela di forma: `gpt-5.6-sol` fa
+1.00 con il ragionamento acceso, e nessuno dei quattro allestimenti sopra ce
+l'aveva acceso allo stesso modo.
+
+**Il confronto che regge sta dentro un allestimento solo**, fra le sue condizioni
+di ingresso, ed e' esattamente quello che l'item chiedeva. `tabella_corse.py`
+stampa lo stesso avviso a ogni esecuzione, cosi' chi legge i numeri lo trova
+anche senza aprire questo file.
+
+### Un numero inventato, trovato mentre scrivevo questa sezione
+
+Per tre corse di `claude-opus-5` la tabella stampava sforzo **"alto"**, e il loro
+`parametri.json` contiene `config: []`. Io non ho mai impostato nessun livello di
+ragionamento per quel motore: "alto" era il valore predefinito di
+`tabella_corse.py`, scritto per codex e applicato in silenzio a un motore che non
+lo aveva. La colonna dichiarava una cosa misurata dove non c'era nessuna misura.
+
+Adesso la colonna scrive **`ignoto`** quando nessuno ha impostato niente, e tiene
+`alto` solo per codex, che quel predefinito lo documenta.
 
 ## Cosa e' stato provato, e come si arriva a un secondo motore
 
@@ -72,6 +104,12 @@ almeno 2 corse su 3: sono 10, 10 e 8.
 su 3. Nessuna delle tre ci arriva, e due su tre stanno **al pavimento
 posizionale o sotto**.
 
+Il nome della porta viene dal criterio scritto prima e resta quello, ma quello
+che la porta misura e' l'allestimento intero. Qui vuol dire: *`llama3.2` a
+ragionamento nullo dentro `codex exec` non sa fare il compito.* Cosa sappia fare
+lo stesso modello con il ragionamento acceso, questa prova non lo dice, perche'
+il provider quel ragionamento lo rifiuta.
+
 **P3, prende il caso che conta. Chiusa.** Chiedeva il caso 06 giusto in almeno 2
 corse su 3: e' giusto **zero volte su tre**.
 
@@ -98,8 +136,10 @@ niente**, e che quel 6 su 6 sarebbe stato indistinguibile a occhio da quello di
 | giuste dove la gold e' `introduced_by_diff` | **1 su 16** |
 | giuste dove la gold e' `pre_existing` | 8 su 12 |
 
-Il modello non sta giudicando: sta rispondendo quasi sempre la stessa cosa, e
-prende i punti solo dove quella cosa capita di essere giusta.
+In questo allestimento il modello non sta giudicando: sta rispondendo quasi
+sempre la stessa cosa, e prende i punti solo dove quella cosa capita di essere
+giusta. Questa frase descrive `llama3.2` a ragionamento nullo dentro `codex
+exec`, che e' l'unico modo in cui l'ho misurato.
 
 **Ed e' qui che il confronto sarebbe stato piu' pericoloso che inutile.** La
 direzione dell'errore coincide con quella di codex: anche `gpt-5.6-sol`, nella
@@ -215,26 +255,140 @@ ho niente da dire sul caso 06 fuori dalla condizione forte. Scrivo il modo di
 sbagliare perche' e' un dato utile a chi riprendera' il lavoro, non perche'
 sostituisca la misura che non ho fatto.
 
-## Dove si ferma il tentativo, e cosa lo farebbe ripartire
+## Dove si e' fermato il secondo tentativo, e chi ha deciso di ripartire
 
-Io mi fermo qui, come la regola di arresto prevedeva. Due motori locali hanno
-mancato la porta, uno di famiglia Llama e uno di famiglia Qwen, e il limite di
-`esito-scala.md` **resta aperto**.
+La mia regola di arresto mi fermava dopo due motori mancati, e chiedeva una
+decisione di Niccolo' per un terzo. Niccolo' l'ha presa il 01/08/2026 e ha
+chiesto di percorrere **tutte e due** le strade rimaste:
 
-Le strade che restano, e nessuna delle due la decido io:
+**Un modello locale piu' grande.** Io ho avviato lo scaricamento di
+`qwen2.5-coder:14b`, che occupa circa 9 GB contro i 4,7 GB della variante da 7
+miliardi.
 
-**Un modello locale piu' grande.** `qwen2.5-coder:7b` occupa 4,7 GB; le varianti
-da 14 o 32 miliardi di parametri chiedono piu' disco e piu' tempo per corsa, e
-potrebbero passare la porta. Questa strada costa uno scaricamento e nient'altro.
+**Il comando `claude`.** Niccolo' ha eseguito `claude auth login` e la riga di
+comando adesso risponde. Io non potevo farlo al suo posto: quell'operazione
+chiede le sue credenziali in un browser.
 
-**Un motore di un'altra famiglia raggiunto via rete.** Il comando `claude` su
-questa macchina fallisce l'autenticazione da sottoprocesso, e quella e' l'unica
-cosa che separa il confronto dall'essere fatto con un motore forte. Chi risolve
-quell'autenticazione chiude l'item in mezz'ora.
+**Quello che non e' una strada, e resta tale:** abbassare la porta. Un confronto
+fra famiglie fatto con un allestimento che sbaglia tre casi su dieci quando vede
+tutto misurerebbe la debolezza dell'allestimento, e la scriverebbe come se fosse
+una proprieta' del compito.
 
-**Quello che non e' una strada:** abbassare la porta. Un confronto fra famiglie
-fatto con un motore che sbaglia tre casi su dieci quando vede tutto misura la
-debolezza del motore, e la scriverebbe come se fosse una proprieta' del compito.
+### Le tre corse di `qwen2.5-coder:14b`: il modello piu' grande va peggio
+
+| corsa | risposte interpretabili | accuratezza |
+|---|---|---|
+| qwen14-forte-1 | 9 su 10 | 5/9 = 0.56 |
+| qwen14-forte-2 | 8 su 10 | 6/8 = 0.75 |
+| qwen14-forte-3 | 8 su 10 | 5/8 = 0.62 |
+
+**P1 chiusa** per la prima volta: chiedeva 9 risposte su 10 in almeno 2 corse su
+3, e le corse stanno a 9, 8 e 8. **P2 chiusa**: nessuna corsa arriva a 0.80.
+
+**Il modello da 14 miliardi apre meno porte di quello da 7, e la ragione si legge
+nelle risposte perse.** Non sono etichette storpiate come quelle di llama3.2:
+sono **chiamate a strumenti**.
+
+```
+{"name": "get_goal", "arguments": {}}
+{"name": "mcp__codex_apps__plugin_management", "arguments": {}}
+```
+
+Il modello piu' grande riconosce gli strumenti che `codex exec` gli presenta e
+prova a usarli, invece di rispondere alla domanda. Il modello piu' piccolo quegli
+strumenti li ignorava, e rispondeva.
+
+**Questo dice qualcosa sull'harness e non sulla capacita' di giudizio.** Un
+modello che chiede `get_goal` non ha sbagliato il caso: non ha ancora provato a
+risolverlo. Contarlo come errore di giudizio sarebbe la stessa confusione che
+questo documento sta correggendo.
+
+## Terzo tentativo: il motore dichiarato prima delle corse
+
+**Motore dichiarato: `claude-opus-5`**, famiglia Claude, raggiunto con la riga di
+comando `claude` in modalita' `-p`. Io lo dichiaro qui prima di lanciare le
+corse, come per i due precedenti.
+
+**La porta resta quella scritta prima.** P1, P2 e P3 valgono identiche.
+
+### Tre cose che vanno dette prima dei numeri, non dopo
+
+**Primo, questo confronto mette a paragone due agenti e non due modelli nudi.**
+Le corse di codex passano per `codex exec`, le corse locali passano anch'esse per
+`codex exec`, ma le corse di Claude passano per `claude -p`, che porta con se' il
+proprio prompt di sistema. Io ho misurato quanto pesa: **una chiamata consuma
+circa 40.000 token di contesto di sistema per un prompt da poche centinaia.** Non
+posso toglierlo, perche' la modalita' ridotta `--bare` pretende una chiave di
+accesso che questa macchina non ha.
+
+**Secondo, quel difetto non tocca la misura che conta.** La domanda dell'item non
+e' "quale motore prende piu' punti", e' "il caso 06 sbaglia in condizione debole e
+non in condizione forte anche fuori da `gpt-5.6-sol`?". Quel confronto avviene
+**dentro** un solo motore, con lo stesso prompt di sistema in tutte e due le
+condizioni, quindi l'harness e' costante e si cancella. Il difetto colpisce il
+paragone fra le accuratezze assolute delle colonne, e quello va letto con la
+riserva scritta qui sopra.
+
+**Terzo, il modello che conduce questa prova e il modello sotto esame sono lo
+stesso.** Io sono `claude-opus-5`, e chi legge ha diritto di trovarlo scritto
+invece di scoprirlo. Il sottoprocesso pero' non eredita niente di questa
+sessione: parte pulito, gira in una cartella vuota, ha gli strumenti disabilitati
+e i server esterni esclusi, quindi non puo' aprire `gold.json` ne' questo file.
+La contaminazione che `run_model.py` esiste per impedire riguarda cosa entra nel
+prompt, e il prompt e' lo stesso file di testo che ha visto codex.
+
+### Le tre corse di Opus: la porta si chiude sulla varianza
+
+| corsa | risposte interpretabili | accuratezza | caso 06 |
+|---|---|---|---|
+| opus-forte-1 | 10 su 10 | 4/10 = **0.40** | giusto |
+| opus-forte-2 | 10 su 10 | 9/10 = **0.90** | giusto |
+| opus-forte-3 | 10 su 10 | 5/10 = **0.50** | sbagliato |
+
+**P1 aperta, e la piu' larga di tutte le prove:** 30 risposte interpretabili su
+30, nessuna etichetta inventata e nessuna chiamata a strumenti. **P3 aperta:**
+caso 06 giusto in 2 corse su 3. **P2 chiusa:** una sola corsa raggiunge 0.80.
+
+**Il numero che conta qui non e' la media, e' la distanza fra le corse.** Stessa
+condizione, stessi dieci prompt, e il punteggio va da 0.40 a 0.90. Nessuna delle
+altre prove di questo documento oscilla cosi': `gpt-5.6-sol` fa 1.00 sei volte su
+sei nella stessa condizione. Una prova che oscilla di mezzo punto fra ripetizioni
+non permette di attribuire niente a niente, ed e' per questo che la porta serve.
+
+Opus ha inoltre la stessa sbilanciatura di llama3.2: **8 etichette
+`introduced_by_diff` contro 22 `pre_existing`**, dove la gold su tre corse ne
+vuole 18 e 12. Il caso 03 lo sbaglia in tutte e tre le corse.
+
+### Una diagnosi che non e' una conclusione
+
+Sul caso 05, che e' il piu' facile dei dieci, io ho misurato una cosa che vale la
+pena scrivere e che **non e' stabilita**.
+
+| cosa ho chiesto | risposta | quante volte |
+|---|---|---|
+| il prompt cosi' com'e', una parola sola | `pre_existing`, sbagliato | 3 su 3 |
+| lo stesso, con il prompt di sistema sostituito | `pre_existing`, sbagliato | 3 su 3 |
+| lo stesso, con `--effort high` | `pre_existing`, sbagliato | 3 su 3 |
+| lo stesso **con lo spazio per spiegare** | `introduced_by_diff`, giusto | 1 su 1 |
+
+Nell'ultima riga Opus ha scritto anche il ragionamento, e il ragionamento e'
+corretto: nota che la base preservava l'ordine, che `list(set(...))` lo perde per
+costruzione, e che il difetto vive nella riga sostituita.
+
+**Ipotesi non verificata:** il vincolo "rispondi con una sola parola" impedisce
+al modello il passaggio di ragionamento che gli darebbe la risposta giusta.
+
+**Cosa la sostiene:** nove chiamate vincolate sbagliano, una libera indovina.
+**Cosa la indebolisce:** `--effort high` non ha cambiato niente, e una sola
+osservazione libera non e' una misura. **Cosa mancherebbe per stabilirla:** lo
+stesso confronto su piu' casi e piu' ripetizioni, con la stessa leva applicata a
+**tutti** i motori e non solo a Opus, altrimenti la leva diventa un vantaggio
+regalato a uno solo.
+
+Io non l'ho fatto in questa tornata, e il criterio spiega perche': *"nessun
+ritocco al prompt per aiutare il secondo motore"*. Una leva del prompt uguale per
+tutti sarebbe un esperimento nuovo con un criterio nuovo, non una riparazione di
+questo.
 
 ## Cosa resta comunque acquisito, anche senza la tabella
 
@@ -244,10 +398,15 @@ confronto costa tre comandi.
 
 **La tabella non mescola piu' i motori.** `tabella_corse.py` ha adesso una
 colonna `motore` e conta gli sbagli per caso **separatamente per ciascuno**.
-Senza quella colonna, le sei corse locali avrebbero sommato i loro errori a
-quelli di codex, e il caso 06 sarebbe passato da **9 sbagli a 12** senza che si
-vedesse perche'. Un lettore avrebbe trovato quel 12 fra un mese e non avrebbe
-avuto modo di sapere che era sbagliato.
+Senza quella colonna, le dodici corse degli altri allestimenti avrebbero sommato
+i loro errori a quelli di codex, e il caso 06 sarebbe passato da **9 sbagli a
+14** senza che si vedesse perche'. Un lettore avrebbe trovato quel 14 fra un mese
+e non avrebbe avuto modo di sapere che era sbagliato.
+
+**La tabella dice adesso a che ragionamento e' girata ogni corsa, o ammette di
+non saperlo.** Le corse di `claude-opus-5` portano `ignoto` e non piu' un `alto`
+preso in prestito da codex, e ogni esecuzione stampa l'avviso che le accuratezze
+di allestimenti diversi non si confrontano.
 
 **Lo stesso difetto si e' ripresentato una scala piu' in basso, e l'ho preso.**
 La prima versione della colonna stampava `oss`, cioe' il nome della **via di

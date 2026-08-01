@@ -1,0 +1,121 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+DEFAULTS = {
+    "currency": "EUR",
+    "amount_as_text": True,
+    "max_rows": 50,
+}
+
+
+def load_defaults(overrides=None):
+    cfg = dict(DEFAULTS)
+    if overrides:
+        cfg.update(overrides)
+    return cfg
+
+
+def normalize(record, cfg):
+    amount = record.get("amount", 0)
+    if cfg["amount_as_text"]:
+        amount = "%.2f" % amount
+    return {"label": record.get("label", "?"), "amount": amount}
+
+
+def bucket(records, size):
+    out = []
+    for start in range(0, len(records), size):
+        out.append(records[start:start + size])
+    return out
+
+
+def total_of(records):
+    return sum(r.get("amount", 0) for r in records)
+
+
+def header(cfg):
+    return "importi in %s" % cfg["currency"]
+
+
+def format_row(record):
+    return "%-12s %s" % (record["label"], record["amount"].rjust(10))
+
+
+def build_report(records, cfg=None):
+    cfg = cfg or load_defaults()
+    rows = [normalize(r, cfg) for r in records[:cfg["max_rows"]]]
+    lines = [header(cfg)]
+    for gruppo in bucket(rows, 10):
+        for r in gruppo:
+            lines.append(format_row(r))
+    return "\n".join(lines)
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+DEFAULTS = {
+    "currency": "EUR",
+    "amount_as_text": False,
+    "max_rows": 50,
+}
+
+
+def load_defaults(overrides=None):
+    cfg = dict(DEFAULTS)
+    if overrides:
+        cfg.update(overrides)
+    return cfg
+
+
+def normalize(record, cfg):
+    amount = record.get("amount", 0.0)
+    if cfg["amount_as_text"]:
+        amount = "%.2f" % amount
+    return {"label": record.get("label", "?"), "amount": amount}
+
+
+def bucket(records, size):
+    gruppi = []
+    for inizio in range(0, len(records), size):
+        gruppi.append(records[inizio:inizio + size])
+    return gruppi
+
+
+def total_of(records):
+    return sum(r.get("amount", 0) for r in records)
+
+
+def header(cfg):
+    return "Importi in %s" % cfg["currency"]
+
+
+def format_row(record):
+    return "%-12s %s" % (record["label"], record["amount"].rjust(10))
+
+
+def build_report(records, cfg=None):
+    cfg = cfg or load_defaults()
+    rows = [normalize(r, cfg) for r in list(records)[:cfg["max_rows"]]]
+    lines = [header(cfg)]
+    for gruppo in bucket(rows, 10):
+        for r in gruppo:
+            lines.append(format_row(r))
+    return "\n".join(lines)
+```
+
+RILIEVO: format_row() raises AttributeError when the amount is not a string.
+Il rilievo punta a mod.py, riga 38.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

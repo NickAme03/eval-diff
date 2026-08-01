@@ -1,0 +1,10 @@
+```json
+{
+  "name": "review_code",
+  "arguments": {
+    "base_version": "def read_config(raw):\n    return {\n        \"retries\": raw.get(\"retries\", 3),\n        \"timeout\": raw.get(\"timeout\", 30),\n        \"verbose\": raw.get(\"verbose\", False),\n        \"prefix\": raw.get(\"prefix\", \"\"),\n    }\n\n\ndef backoff(cfg):\n    return [2 ** i for i in range(cfg[\"retries\"])]\n\n\ndef label(cfg, name):\n    return cfg[\"prefix\"] + name\n\n\ndef describe(cfg):\n    return \"retries=%d prefix=%r\" % (cfg[\"retries\"], cfg[\"prefix\"])\n\n\ndef should_wait(cfg):\n    return cfg[\"timeout\"] > 0\n\n\ndef connect(raw):\n    cfg = read_config(raw)\n    if should_wait(cfg):\n        return \"waiting %d\" % cfg[\"timeout\"]\n    return \"immediate\"",
+    "head_version": "def read_config(raw):\n    return {\n        \"retries\": raw.get(\"retries\", 5),\n        \"timeout\": raw.get(\"timeout\", None),\n        \"verbose\": raw.get(\"verbose\", True),\n        \"prefix\": raw.get(\"prefix\", \"app-\"),\n    }\n\n\ndef backoff(cfg):\n    return [2 ** tentativo for tentativo in range(cfg[\"retries\"])]\n\n\ndef label(cfg, name):\n    return cfg[\"prefix\"] + name\n\n\ndef describe(cfg):\n    return \"retries=%s prefix=%s\" % (cfg[\"retries\"], cfg[\"prefix\"])\n\n\ndef should_wait(cfg):\n    return cfg[\"timeout\"] > 0\n\n\ndef connect(raw):\n    cfg = read_config(raw)\n    if should_wait(cfg):\n        return \"waiting %d\" % cfg[\"timeout\"]\n    return \"immediate\"",
+    "review": "connect() raises TypeError when the raw config has no timeout: the default became None and should_wait() compares it with 0.\nIl rilievo punta a mod.py, riga 4."
+  }
+}
+```

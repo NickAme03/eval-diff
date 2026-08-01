@@ -103,14 +103,21 @@ distinzione, che era esattamente lo scopo dichiarato dell'item 9.
 
 **Un motore solo.** Tutte le corse di questo documento usano `gpt-5.6-sol`.
 
-Il 01/08/2026 io ho tentato il confronto con due motori locali, e
-`esito-famiglie.md` racconta come e' andata. `llama3.2` ha mancato due porte su
-tre e `qwen2.5-coder:7b` ne ha mancata una, quindi **nessuna delle loro sei corse
-entra in un numero di questo file** e il limite qui sopra **resta aperto**.
+Il 01/08/2026 io ho tentato il confronto con quattro allestimenti diversi, e
+`esito-famiglie.md` racconta come e' andata. Nessuno ha passato la porta di
+ammissibilita' scritta prima, quindi **nessuna delle loro dodici corse entra in
+un numero di questo file** e il limite qui sopra **resta aperto**.
+
+Va detto insieme al risultato, perche' senza si legge male: quei quattro
+allestimenti giravano a regimi di ragionamento diversi fra loro e diversi da
+questo, e due di loro passavano per un harness diverso. Il dato dice *"quegli
+allestimenti non superano la porta"*, non *"quei modelli non sanno fare il
+compito"*.
 
 La macchina per il confronto pero' adesso esiste e funziona: `run_model.py
---motore oss` manda gli stessi prompt a un modello locale, e `tabella_corse.py`
-tiene i motori separati.
+--motore oss|claude` manda gli stessi prompt a un altro motore, `tabella_corse.py`
+tiene gli allestimenti separati e stampa a ogni esecuzione l'avviso che le loro
+accuratezze non si confrontano fra loro.
 
 **Dieci casi.** Restano pochi. Con sei ripetizioni per condizione i numeri sono
 stabili, ma la copertura del compito e' stretta.

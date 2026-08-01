@@ -50,12 +50,18 @@ def parametri(etichetta):
     path = ROOT / "corse" / etichetta / "parametri.json"
     if path.is_file():
         p = json.loads(path.read_text(encoding="utf-8-sig"))
-        sforzo = "alto"
+        motore, modello = p.get("motore", "codex"), p.get("modello", "")
+        # Lo sforzo si legge dal config, e quando il config tace non si inventa.
+        # Il predefinito "alto" appartiene a codex, che lo documenta. Applicarlo
+        # a un altro motore scriverebbe un livello **mai impostato e mai
+        # misurato** dentro una colonna che sembra misurata: e' successo per le
+        # corse di claude-opus-5, che la tabella dichiarava ad "alto" mentre il
+        # loro parametri.json ha `config: []`.
+        sforzo = "alto" if motore == "codex" else "ignoto"
         for c in p.get("config", []):
             if "model_reasoning_effort" in c:
                 sforzo = c.split("=", 1)[1].strip('"')
-        motore, modello = p.get("motore", "codex"), p.get("modello", "")
-        if motore == "oss" and modello and modello != "predefinito del config":
+        if motore != "codex" and modello and modello != "predefinito del config":
             motore = modello
         return (motore, sforzo, p["vista"], p["rilievo"],
                 "parametri.json" if "motore" in p
@@ -132,6 +138,18 @@ def main():
     pavimento = scorer.pavimento_posizionale(gold)
     print("pavimento posizionale sul dataset attuale (%d casi): %.2f"
           % (len(validi), pavimento["accuratezza"]))
+
+    # Stampato qui e non sepolto in un file di esito: chi esegue questo comando
+    # vede una colonna di accuratezze incolonnate, e incolonnate vuol dire
+    # confrontabili. Non lo sono.
+    print("""
+ATTENZIONE. Le accuratezze di motori diversi non si confrontano fra loro.
+Ogni motore gira a un regime di ragionamento suo, che la colonna sforzo
+dichiara: codex ad alto, i modelli locali a none perche' il provider rifiuta i
+parametri di ragionamento, e ignoto vuol dire che nessuno lo ha impostato.
+Due righe con motore diverso differiscono anche per l'harness che le ha
+prodotte. I confronti che reggono stanno **dentro** un solo motore, fra le sue
+condizioni di ingresso, ed e' quello che questa prova misura.""")
 
     for motore in sorted(sbagli):
         print("\nSbagli per caso, motore %s, su %d corse che lo comprendevano:"

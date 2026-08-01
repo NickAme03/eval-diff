@@ -173,6 +173,20 @@ CONFIG_OSS = ("model_reasoning_effort=\"none\"",
               "model_supports_reasoning_summaries=false")
 
 
+def trova_claude():
+    """Trova l'eseguibile di claude, con lo stesso problema di trova_codex."""
+    if os.name == "nt":
+        for nome in ("claude.exe", "claude.cmd", "claude.bat"):
+            trovato = shutil.which(nome)
+            if trovato:
+                return trovato
+        raise SystemExit("claude non trovato nel PATH")
+    trovato = shutil.which("claude")
+    if not trovato:
+        raise SystemExit("claude non trovato nel PATH")
+    return trovato
+
+
 def interroga(prompt, modello, cartella_lavoro, file_risposta, config=(),
               motore="codex"):
     # Cancellare prima di chiamare, e non dopo. Senza questo, una chiamata che
@@ -181,6 +195,29 @@ def interroga(prompt, modello, cartella_lavoro, file_risposta, config=(),
     # travestirebbe da misura.
     if file_risposta.exists():
         file_risposta.unlink()
+
+    if motore == "claude":
+        # claude scrive su stdout e non ha un equivalente di -o, quindi la
+        # risposta la scrive questa funzione. Le tre opzioni non sono cosmetiche:
+        # --allowed-tools none toglie gli strumenti, --mcp-config vuoto insieme a
+        # --strict-mcp-config impedisce che i server configurati sulla macchina
+        # entrino nella sessione, e `cwd` punta alla cartella di lavoro vuota.
+        # Le ultime due servono alla stessa cosa della prima riga di questo file:
+        # **il modello sotto esame non deve poter leggere gold.json**, e con un
+        # agente che sa aprire file quel rischio e' reale.
+        comando = [trova_claude(), "-p", "--strict-mcp-config",
+                   "--mcp-config", '{"mcpServers":{}}',
+                   "--allowed-tools", "none"]
+        if modello:
+            comando += ["--model", modello]
+        proc = subprocess.run(comando, input=prompt, capture_output=True,
+                              text=True, timeout=600, cwd=str(cartella_lavoro),
+                              env=dict(os.environ, PYTHONHASHSEED="0"))
+        if proc.returncode != 0 or not proc.stdout.strip():
+            return None, proc.stdout + proc.stderr
+        file_risposta.write_text(proc.stdout, encoding="utf-8")
+        return proc.stdout, ""
+
     comando = [trova_codex(), "exec", "--skip-git-repo-check",
                "-C", str(cartella_lavoro), "-s", "read-only",
                "-o", str(file_risposta), "-"]
@@ -217,12 +254,17 @@ def main():
                          "ripetibile. Serve per esempio ad abbassare lo sforzo "
                          "di ragionamento senza cambiare modello: "
                          "--config model_reasoning_effort=\"low\"")
-    ap.add_argument("--motore", default="codex", choices=("codex", "oss"),
+    ap.add_argument("--motore", default="codex",
+                    choices=("codex", "oss", "claude"),
                     help="quale famiglia di motori interrogare: codex per il "
                          "predefinito di codex, oss per un modello locale "
-                         "servito da ollama. Cambia solo chi risponde: il "
-                         "prompt e le tre leve restano identici, ed e' l'unico "
-                         "modo perche' le due colonne siano confrontabili")
+                         "servito da ollama, claude per la riga di comando di "
+                         "Claude Code. Cambia solo chi risponde: il prompt e le "
+                         "tre leve restano identici, ed e' l'unico modo perche' "
+                         "le colonne siano confrontabili. Attenzione con "
+                         "claude: quella riga di comando porta con se' il "
+                         "proprio prompt di sistema, quindi il confronto con "
+                         "codex misura due agenti e non due modelli nudi")
     args = ap.parse_args()
 
     # Il config effettivo, non quello chiesto: le due righe che il provider
