@@ -103,6 +103,12 @@ Stated here rather than buried, because the numbers are small.
   than `codex exec`. The data says *"this setup does not clear the gate"*, never
   *"this model cannot do the task"*. `tabella_corse.py` prints the same warning
   on every run.
+
+  **The reasoning imbalance was measured, and it does not carry the result.**
+  Codex with reasoning **off** scores 1.00 across four runs of the strong
+  condition, forty answers and zero errors, exactly as codex reasoning does. The
+  gate's bar therefore never required reasoning, so withholding it from the other
+  setups did not withhold the bar.
 - **Ten cases.** Stable across six repeats per condition, but narrow coverage.
 - **The failing family is over-represented.** All three cases that fail have the
   shape "the named function is untouched". What the eval measures reliably is

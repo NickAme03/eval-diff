@@ -1,0 +1,9 @@
+{
+  "motore": "codex",
+  "modello": "predefinito del config",
+  "vista": "intera",
+  "rilievo": "preciso",
+  "config": [
+    "model_reasoning_effort=\"none\""
+  ]
+}

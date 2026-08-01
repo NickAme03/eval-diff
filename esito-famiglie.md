@@ -18,7 +18,7 @@ delle proprie corse:
 | `llama3.2` 3,2 miliardi, via `codex exec` | Llama | nessuno | 1 su 3 | 0.10, 0.40, 0.50 |
 | `qwen2.5-coder:7b`, via `codex exec` | Qwen | nessuno | 2 su 3 | 0.80, 0.60, 0.70 |
 | `qwen2.5-coder:14b`, via `codex exec` | Qwen | nessuno | 0 su 3 | 0.56, 0.75, 0.62 |
-| `claude-opus-5`, via `claude -p` | Claude | ignoto | 2 su 3 | 0.40, 0.90, 0.50 |
+| `claude-opus-5`, via `claude -p` | Claude | nessuno, misurato | 2 su 3 | 0.40, 0.90, 0.50 |
 
 Io ho speso 12 corse in tutto, 3 per allestimento, sulle 15 che il criterio
 autorizzava per ciascuno.
@@ -26,12 +26,22 @@ autorizzava per ciascuno.
 ## La riga da leggere prima di tutte le altre
 
 **Questa tabella elenca allestimenti, non modelli, e le sue accuratezze non si
-confrontano fra loro.** La colonna "ragionamento" dice perche': `codex exec` gira
-a sforzo alto, i modelli locali girano a sforzo nullo perche' il provider rifiuta
-i parametri di ragionamento, e per `claude -p` nessuno ha impostato niente,
-quindi il livello e' **ignoto e non e' stato misurato**. A questo si aggiunge che
-le corse di Claude passano per un harness diverso, con il proprio prompt di
-sistema.
+confrontano fra loro.** Gli allestimenti differiscono per due cose oltre al
+modello: il regime di ragionamento e l'harness che li guida. `codex exec` gira a
+sforzo alto, i modelli locali girano a sforzo nullo perche' il provider rifiuta i
+parametri di ragionamento, e su `claude -p` la leva `--effort` **non risponde**,
+il che e' misurato piu' avanti e non supposto. Le corse di Claude passano inoltre
+per un harness diverso, con il proprio prompt di sistema.
+
+**Uno dei due squilibri e' stato misurato e non regge il risultato.** Io ho fatto
+girare codex a ragionamento **spento** nella condizione forte, quattro corse: fa
+**1.00 in tutte e quattro**, quaranta risposte e zero errori, identico a codex che
+ragiona. Quindi la soglia della porta non chiedeva ragionamento, e negarlo agli
+altri tre allestimenti non gli ha negato il traguardo. Il conto sta piu' avanti,
+sotto "Il controllo che pareggia il confronto".
+
+Resta invece intero il secondo squilibrio, l'harness, e resta la regola: le
+colonne non si sommano e non si classificano.
 
 Quindi una frase come *"questo modello non sa fare il compito"* qui **non e'
 sostenibile**, e dove l'ho scritta era sbagliata. Quello che i numeri sostengono
@@ -389,6 +399,81 @@ Io non l'ho fatto in questa tornata, e il criterio spiega perche': *"nessun
 ritocco al prompt per aiutare il secondo motore"*. Una leva del prompt uguale per
 tutti sarebbe un esperimento nuovo con un criterio nuovo, non una riparazione di
 questo.
+
+## Il controllo che pareggia il confronto, dichiarato prima di eseguirlo
+
+La leva del ragionamento e' il piu' grosso degli squilibri: `codex exec` gira a
+sforzo alto, mentre **tutti e tre gli altri allestimenti girano a sforzo nullo**,
+e non per una scelta mia. I modelli locali rifiutano i parametri di ragionamento,
+e su `claude -p` la leva `--effort` non risponde.
+
+### Che `--effort` non risponda e' misurato, non supposto
+
+Sul caso 05 i livelli `low`, `high` e `max` producono la stessa risposta, gli
+stessi **7 token di uscita**, le stesse letture di cache e circa 3,5 secondi.
+Quel dato da solo non basterebbe, perche' potrebbe essere il compito a non
+chiedere ragionamento, quindi ho aggiunto un controllo su un compito che il
+ragionamento lo pretende, con lo stesso vincolo di formato: **la somma delle
+cifre di 2 elevato alla 100**, che vale 115.
+
+| livello | risposta | token di uscita | esito |
+|---|---|---|---|
+| `low` | 115 | 3 | **giusta** |
+| `max` | 1115 | 4 | sbagliata |
+
+Il livello massimo spende 4 token di uscita e sbaglia un calcolo che il livello
+minimo azzecca. Nessun campo di `usage` o di `modelUsage` riporta token di
+ragionamento. *Riserva:* non si puo' dimostrare l'assenza di un ragionamento
+nascosto che non venga ne' fatturato ne' riportato, ma tre indizi puntano nella
+stessa direzione.
+
+### Il controllo, e cosa vorra' dire
+
+Io non posso alzare gli altri fino a codex, quindi **abbasso codex fino a loro**:
+tre corse in condizione forte con il ragionamento al minimo, dieci casi ciascuna.
+Le due letture possibili, scritte adesso:
+
+- **Codex resta a 1.00 o vicino.** Allora il ragionamento non e' quello che regge
+  il suo punteggio, la porta chiusa dagli altri parla di loro, e lo squilibrio
+  resta un difetto dichiarato ma non portante.
+- **Codex scende.** Allora la soglia di 0.80 era tarata su un allestimento che
+  aveva il ragionamento acceso, e gli altri sono stati giudicati contro un
+  traguardo che era loro strutturalmente negato. In quel caso i verdetti delle
+  porte **vanno riletti**, e questo file lo dira' in cima.
+
+Nessuno dei due esiti riapre il confronto fra famiglie: quello resta chiuso.
+Questo controllo dice **di che cosa parlano** i verdetti gia' scritti.
+
+### L'esito: vale la prima lettura, e la porta regge
+
+| corse | sforzo | accuratezza |
+|---|---|---|
+| `forte-1` … `forte-6` | alto | 1.00 in tutte e sei |
+| `prova-none`, `codex-nessuno-1` … `-3` | **nessuno** | **1.00 in tutte e quattro** |
+
+Quaranta risposte a ragionamento spento, **zero errori**, su tutti e dieci i
+casi. Codex prende la condizione forte senza ragionare, esattamente come la
+prende ragionando.
+
+**Quindi la soglia della porta non chiedeva ragionamento**, e negarlo agli altri
+tre allestimenti non gli ha negato il traguardo. Un allestimento che a
+ragionamento spento fa 0.10, o 0.62, o oscilla fra 0.40 e 0.90, sta fallendo una
+prova che a ragionamento spento si supera in pieno. **I verdetti delle porte
+restano leggibili come sono scritti**, e lo squilibrio del ragionamento resta un
+difetto dichiarato ma non portante.
+
+**Quello che questo controllo non dice.** Non dice che il ragionamento sia
+inutile in generale: `esito-scala.md` mostra che nella condizione **debole** i
+casi 03 e 10 dipendono dallo sforzo, sbagliando 3 su 6 a ragionamento basso e 0
+su 3 a ragionamento alto. Il ragionamento conta dove il compito e' duro, e la
+condizione forte non lo e'. La porta pero' si misura proprio li', quindi il
+controllo cade esattamente dove serviva.
+
+**Una nota sul registro, perche' non sembri una corsa comparsa dal nulla.** La
+corsa `prova-none` e' nata come collaudo del meccanismo, per vedere se codex
+accettasse `model_reasoning_effort="none"`. Ha girato per intero sui dieci casi
+con i parametri dichiarati, quindi **resta nel registro invece di essere
+cancellata**. Nessuna corsa e' stata scartata in questa tornata.
 
 ## Cosa resta comunque acquisito, anche senza la tabella
 

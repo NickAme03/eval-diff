@@ -200,6 +200,17 @@ e' compatibile con i dati e anche col caso. Con un tasso vero di 0.5, vedere zer
 errori in tre corse capita una volta su otto. Servirebbero altre corse a
 ragionamento alto per distinguerlo dalla fortuna, e non sono state fatte.
 
+**Nella condizione forte invece il ragionamento non serve affatto, e adesso e'
+misurato.** Quattro corse con `model_reasoning_effort="none"`, vista intera e
+rilievo preciso, danno **1.00 in tutte e quattro**: quaranta risposte, zero
+errori, lo stesso punteggio delle sei corse a ragionamento alto. Il conto sta in
+`esito-famiglie.md`, dove serviva a stabilire se un confronto fra motori a regimi
+di ragionamento diversi fosse leggibile.
+
+Il quadro che ne esce e' coerente con tutto il resto del file: **il ragionamento
+conta dove il compito e' duro**, cioe' nella condizione debole e sui casi 03 e
+10, e non conta dove il modello vede il codice e riceve un rilievo giusto.
+
 ## Come si chiama il risultato, adesso che la casella e' piena
 
 Difendibile senza riserve: **la prova separa le condizioni di ingresso**, e lo

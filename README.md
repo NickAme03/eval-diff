@@ -186,6 +186,12 @@ porta"*, mai *"questo modello non sa fare il compito"*: sono due frasi diverse, 
 solo la prima e' sostenuta. `tabella_corse.py` stampa lo stesso avviso a ogni
 esecuzione.
 
+**Lo squilibrio del ragionamento e' stato misurato, e non regge il risultato.**
+Codex a ragionamento **spento** fa 1.00 in quattro corse su quattro nella
+condizione forte, quaranta risposte e zero errori, come codex che ragiona. La
+soglia della porta quindi non chiedeva ragionamento, e negarlo agli altri
+allestimenti non gli ha negato il traguardo.
+
 La macchina per riprovarci resta pronta: `run_model.py --motore oss|claude`.
 
 La casella che restava vuota, ragionamento alto con frammento e rilievo
