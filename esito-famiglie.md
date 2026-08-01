@@ -13,15 +13,72 @@ di misurare qualunque cosa sotto quella porta.
 Io ho provato quattro allestimenti, in quest'ordine e ognuno dichiarato prima
 delle proprie corse:
 
-| allestimento | famiglia | ragionamento | porte aperte | accuratezza in condizione forte |
+| allestimento | ragionamento | misurato | **fascia vera** | contro la soglia 0.80 |
 |---|---|---|---|---|
-| `llama3.2` 3,2 miliardi, via `codex exec` | Llama | nessuno | 1 su 3 | 0.10, 0.40, 0.50 |
-| `qwen2.5-coder:7b`, via `codex exec` | Qwen | nessuno | 2 su 3 | 0.80, 0.60, 0.70 |
-| `qwen2.5-coder:14b`, via `codex exec` | Qwen | nessuno | 0 su 3 | 0.56, 0.75, 0.62 |
-| `claude-opus-5`, via `claude -p` | Claude | nessuno, misurato | 2 su 3 | 0.40, 0.90, 0.50 |
+| `llama3.2`, via `codex exec` | nessuno | 9/28 = 0.32 | 0.18 - 0.52 | sotto |
+| `qwen2.5-coder:7b`, via `codex exec` | nessuno | 21/30 = 0.70 | 0.52 - 0.84 | **non determinato** |
+| `qwen2.5-coder:14b`, via `codex exec` | nessuno | 16/25 = 0.64 | 0.44 - 0.80 | **non determinato** |
+| `claude-opus-5`, via `claude -p` | nessuno, misurato | 18/30 = 0.60 | 0.42 - 0.76 | sotto |
 
 Io ho speso 12 corse in tutto, 3 per allestimento, sulle 15 che il criterio
-autorizzava per ciascuno.
+autorizzava per ciascuno. `py -3 fascia_tassi.py` ricalcola tutte le fasce.
+
+## Due cose che ho sbagliato scrivendo questo file, e che ho corretto dopo
+
+Niccolo' le ha trovate tutte e due, la sera stessa, leggendo i numeri che gli
+avevo messo davanti. Stanno in cima e non in fondo perche' cambiano come si legge
+tutto il resto.
+
+### Primo: "bocciato" dove il dato dice "non determinato"
+
+Una accuratezza misurata su 30 risposte non e' il valore del motore: e' il centro
+di una fascia larga. Per `qwen2.5-coder:7b` quella fascia va da 0.52 a 0.84, e
+**la soglia 0.80 ci sta dentro.** Il suo tasso vero potrebbe essere sopra la
+soglia.
+
+La porta e' stata applicata come era scritta, e quella parla di corse osservate,
+quindi il verdetto operativo resta valido: senza due corse su tre a 0.80, non si
+procede. Ma **la frase "questo motore non arriva a 0.80" non e' sostenuta**, e
+dove l'avevo scritta era troppo forte. I verdetti diventano tre e non due:
+fascia tutta sotto e' bocciato, tutta sopra e' ammesso, **a cavallo e' non
+determinato e va scritto cosi'.**
+
+Con tre corse su dieci casi la fascia e' larga circa 0.32. Per stringerla
+abbastanza da decidere un motore che vale davvero 0.70 contro una soglia di 0.80
+servono **cento risposte, cioe' dieci corse**. Il conto sta in `fascia_tassi.py`
+e si rifa' in un secondo.
+
+### Secondo, ed e' il piu' grosso: codex non e' un concorrente, e' il metro
+
+**Il dataset e' tarato su codex, e questo file lo metteva in tabella accanto agli
+altri come se fossero avversari alla pari.** Non lo sono.
+
+`criterio-abbandono-scala.md`, scritto prima delle fixture, dice che un caso
+sbagliato **anche nella condizione forte** va sospettato come fixture ambigua ed
+**escluso**. Cioe': la condizione forte di codex era la definizione operativa di
+"caso equo". E i cinque casi grandi sono stati costruiti guardando dove codex
+debole si rompeva: il caso 06 ha 35 righe di distanza fra la modifica e la riga
+del rilievo perche' **35 era la distanza che rompeva codex**, non perche' 35
+venga dal problema.
+
+Quindi **trovare che codex fa 1.00 nella condizione forte non e' una scoperta su
+codex: e' il bersaglio di progetto del dataset, verificato.** Un altro motore su
+quel dataset non viene misurato in assoluto, viene misurato su quanto somiglia a
+codex.
+
+A difesa del lavoro, e senza sconti: quella regola di esclusione **non e' mai
+scattata**, nessuna fixture e' stata buttata. La taratura sta nel progetto, non
+in una potatura dei dati.
+
+**Cosa cade:** qualunque classifica fra motori costruita su questi numeri, mia
+compresa. **Cosa resta in piedi:** il risultato principale dell'eval, cioe' il
+caso 06 sbagliato 9 volte su 9 quando il modello non vede il codice e riceve un
+rilievo che attribuisce male la causa. Quello e' un confronto fra due condizioni
+**dello stesso motore**, e la taratura non lo tocca.
+
+**Nessuna delle due correzioni si ripara con piu' corse.** Le corse restringono
+le fasce, e la prima cosa la sistemerebbero. La seconda no: la circolarita' non e'
+rumore.
 
 ## La riga da leggere prima di tutte le altre
 
@@ -233,8 +290,14 @@ aveva storpiate due.
 **P3, prende il caso che conta. Aperta.** Qwen ha preso il caso 06 in 2 corse su
 3, e la porta ne chiedeva 2.
 
-**P2, sa il compito. Chiusa.** La porta chiedeva accuratezza almeno 0.80 in
-almeno 2 corse su 3. Qwen la raggiunge in **una corsa sola**.
+**P2, sa il compito. Chiusa, ma il dato non lo boccia.** La porta chiedeva
+accuratezza almeno 0.80 in almeno 2 corse su 3, e Qwen la raggiunge in **una
+corsa sola**: la porta resta chiusa come regola operativa.
+
+Sulle 30 risposte messe insieme pero' Qwen fa 21 giusti, e la fascia dei tassi
+veri compatibili con quel dato va **da 0.52 a 0.84**. La soglia 0.80 ci sta
+dentro. Quindi il verdetto onesto su questo motore e' **non determinato**, non
+bocciato, e per deciderlo servirebbero dieci corse invece di tre.
 
 **Io non ho spostato la soglia e non ho aggiunto corse.** Le tre corse stanno a
 0.80, 0.70 e 0.60, quindi un lettore puo' guardarle e pensare "ci siamo quasi".
@@ -293,7 +356,13 @@ una proprieta' del compito.
 | qwen14-forte-3 | 8 su 10 | 5/8 = 0.62 |
 
 **P1 chiusa** per la prima volta: chiedeva 9 risposte su 10 in almeno 2 corse su
-3, e le corse stanno a 9, 8 e 8. **P2 chiusa**: nessuna corsa arriva a 0.80.
+3, e le corse stanno a 9, 8 e 8. **P2 chiusa** come regola: nessuna corsa arriva
+a 0.80.
+
+Anche qui pero' il dato non boccia. Sulle 25 risposte interpretabili Qwen 14b ne
+prende 16, e la fascia va **da 0.44 a 0.80**: tocca la soglia, quindi **non
+determinato**. La porta che regge davvero su questo motore e' la P1, perche' le
+risposte perse sono chiamate a strumenti e quello non e' rumore statistico.
 
 **Il modello da 14 miliardi apre meno porte di quello da 7, e la ragione si legge
 nelle risposte perse.** Non sono etichette storpiate come quelle di llama3.2:
@@ -358,6 +427,16 @@ prompt, e il prompt e' lo stesso file di testo che ha visto codex.
 **P1 aperta, e la piu' larga di tutte le prove:** 30 risposte interpretabili su
 30, nessuna etichetta inventata e nessuna chiamata a strumenti. **P3 aperta:**
 caso 06 giusto in 2 corse su 3. **P2 chiusa:** una sola corsa raggiunge 0.80.
+
+Qui la chiusura **regge anche sul dato** e non solo sulla regola: sulle 30
+risposte Opus ne prende 18, la fascia va da 0.42 a 0.76, e sta **tutta sotto** la
+soglia. E' l'unico dei due allestimenti a cavallo di stasera a cadere in modo
+determinato, insieme a llama3.2.
+
+**Quello che invece non si puo' dire e' che Opus sia andato peggio di Qwen 7b.**
+Le due fasce sono 0.42-0.76 e 0.52-0.84, e si sovrappongono quasi per intero. I
+due allestimenti falliscono in modi diversi, e quello si vede dalle etichette;
+ma su **quanto** valgono, questi dati non li ordinano.
 
 **Il numero che conta qui non e' la media, e' la distanza fra le corse.** Stessa
 condizione, stessi dieci prompt, e il punteggio va da 0.40 a 0.90. Nessuna delle

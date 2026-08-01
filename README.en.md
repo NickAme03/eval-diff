@@ -109,10 +109,26 @@ Stated here rather than buried, because the numbers are small.
   condition, forty answers and zero errors, exactly as codex reasoning does. The
   gate's bar therefore never required reasoning, so withholding it from the other
   setups did not withhold the bar.
+
+  **Two of those four are "undetermined", not failed.** Three runs over ten cases
+  leave an uncertainty band about 0.32 wide, and for two setups that band
+  straddles the gate's threshold. `py -3 fascia_tassi.py` recomputes every band
+  and prints a three-way verdict: below, above, or undetermined.
 - **Ten cases.** Stable across six repeats per condition, but narrow coverage.
 - **The failing family is over-represented.** All three cases that fail have the
   shape "the named function is untouched". What the eval measures reliably is
   that specific failure mode, not diff review in general.
+- **Read this one before the others: the dataset is calibrated on
+  `gpt-5.6-sol`.** `criterio-abbandono-scala.md` says a case that fails even in
+  the strong condition should be suspected as an ambiguous fixture and excluded,
+  which makes that engine's strong condition the working definition of "a fair
+  case". The large cases were built by watching where it broke: case 06 puts 35
+  lines between the change and the finding because 35 was the distance that broke
+  it. **So these ten cases cannot rank engines.** A different engine is not
+  measured in absolute terms, it is measured on how closely it resembles the one
+  the set was tuned against. That exclusion rule never fired and no fixture was
+  ever dropped, but the calibration is in the design. The headline result, case
+  06, compares two conditions of the *same* engine and is untouched by it.
 - **It measures an input condition, not a product.** The defensible claim is
   that a reviewer who sees only a fragment and receives a misattributed finding
   fails in a specific way. Not that any particular tool is bad.

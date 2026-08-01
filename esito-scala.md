@@ -133,6 +133,21 @@ e tre hanno la forma "la funzione nominata non e' toccata". Quello che l'eval
 misura in modo affidabile e' quel preciso modo di sbagliare, non la revisione dei
 diff in generale.
 
+**Il dataset e' tarato su `gpt-5.6-sol`, e questo va letto prima di tutti gli
+altri limiti.** Il criterio scritto prima delle fixture dice che un caso
+sbagliato **anche nella condizione forte** va sospettato come fixture ambigua ed
+escluso: la condizione forte di questo motore era quindi la definizione operativa
+di "caso equo". E i cinque casi grandi sono stati costruiti guardando dove il
+motore si rompeva, tanto che le 35 righe di distanza del caso 06 sono la distanza
+che lo rompeva, non un numero che venga dal problema.
+
+Ne segue che **l'1.00 in condizione forte di questa tabella non e' una misura, e'
+il bersaglio di progetto verificato**, e che su questi dieci casi non si
+costruiscono classifiche fra motori. A difesa del lavoro: quella regola di
+esclusione non e' mai scattata e nessuna fixture e' stata buttata, quindi la
+taratura sta nel progetto e non in una potatura dei dati. Il risultato principale,
+il caso 06, confronta due condizioni **dello stesso motore** e non e' toccato.
+
 ## L'isolamento degli ingredienti
 
 Esperimento **nuovo**, deciso dopo che il criterio sopra era gia' chiuso e

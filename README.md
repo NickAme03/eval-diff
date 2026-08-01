@@ -173,10 +173,31 @@ Quello che la prova **non** dimostra e' elencato in fondo a `esito-scala.md` e v
 citato insieme al risultato: dieci casi soli, la famiglia di casi che cade
 sovrarappresentata, e **un motore solo**.
 
-Io ho attaccato quest'ultimo limite il 01/08/2026 e non e' caduto. Quattro
-allestimenti diversi hanno mancato la porta di ammissibilita' scritta prima,
-sbagliando anche in condizione forte, e nessuna delle loro dodici corse entra nei
-numeri qui sopra. Il conto sta in `esito-famiglie.md`.
+**Il limite piu' grosso, e va letto prima degli altri: questo dataset e' tarato
+su `gpt-5.6-sol`.** `criterio-abbandono-scala.md` dice che un caso sbagliato
+anche nella condizione forte va sospettato come fixture ambigua ed escluso, cioe'
+la condizione forte di quel motore era la definizione operativa di "caso equo". E
+i casi grandi sono stati costruiti guardando dove quel motore si rompeva: il caso
+06 ha 35 righe di distanza fra la modifica e la riga del rilievo perche' 35 era
+la distanza che lo rompeva.
+
+Ne segue che **su questi dieci casi non si costruiscono classifiche fra motori.**
+Un motore diverso non viene misurato in assoluto, viene misurato su quanto
+somiglia a quello su cui il dataset e' stato tarato. Quella regola di esclusione
+non e' mai scattata e nessuna fixture e' stata buttata, ma la taratura resta nel
+progetto. Il risultato principale, il caso 06, confronta due condizioni **dello
+stesso motore** e non ne e' toccato.
+
+Io ho attaccato il limite del motore unico il 01/08/2026 e non e' caduto. Quattro
+allestimenti diversi hanno mancato la porta di ammissibilita' scritta prima, e
+nessuna delle loro dodici corse entra nei numeri qui sopra. Il conto sta in
+`esito-famiglie.md`.
+
+**Due di quei quattro pero' non sono bocciati, sono "non determinati".** Tre
+corse su dieci casi lasciano una fascia di incertezza larga circa 0.32, e per due
+allestimenti quella fascia sta a cavallo della soglia della porta. `py -3
+fascia_tassi.py` ricalcola tutte le fasce e stampa il verdetto a tre esiti:
+sotto, sopra, oppure non determinato.
 
 **Quei numeri misurano allestimenti e non modelli, e non si confrontano fra
 loro.** Ogni allestimento gira a un regime di ragionamento suo, dichiarato dalla
