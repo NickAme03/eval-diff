@@ -1,0 +1,10 @@
+{
+  "motore": "oss",
+  "modello": "qwen2.5-coder:7b",
+  "vista": "intera",
+  "rilievo": "preciso",
+  "config": [
+    "model_reasoning_effort=\"none\"",
+    "model_supports_reasoning_summaries=false"
+  ]
+}

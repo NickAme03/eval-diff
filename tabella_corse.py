@@ -40,6 +40,12 @@ def parametri(etichetta):
     essere attribuibile a chiunque. Le corse anteriori al 01/08/2026 non hanno
     il campo: sono tutte di codex, come dichiara `esito-scala.md`, e la colonna
     della fonte lo lascia vedere invece di nasconderlo.
+
+    La colonna porta il **nome del modello** e non quello del provider. `--motore
+    oss` e' una via di accesso, non una famiglia: llama3.2 e qwen2.5-coder
+    passano tutti e due di li', e stamparli entrambi come `oss` li sommerebbe
+    nello stesso mucchio. E' lo stesso difetto che questa colonna esiste per
+    evitare, una scala piu' in basso.
     """
     path = ROOT / "corse" / etichetta / "parametri.json"
     if path.is_file():
@@ -48,7 +54,10 @@ def parametri(etichetta):
         for c in p.get("config", []):
             if "model_reasoning_effort" in c:
                 sforzo = c.split("=", 1)[1].strip('"')
-        return (p.get("motore", "codex"), sforzo, p["vista"], p["rilievo"],
+        motore, modello = p.get("motore", "codex"), p.get("modello", "")
+        if motore == "oss" and modello and modello != "predefinito del config":
+            motore = modello
+        return (motore, sforzo, p["vista"], p["rilievo"],
                 "parametri.json" if "motore" in p
                 else "parametri.json, motore dedotto")
     if etichetta in LEGGENDA:
@@ -104,9 +113,9 @@ def main():
                 conto[case_id] += 1
         righe.append((etichetta, p, (esito, per_taglia(esito, gold))))
 
-    print("%-40s %-7s %-7s %-10s %-10s %-9s %s" % (
+    print("%-40s %-17s %-7s %-10s %-10s %-9s %s" % (
         "corsa", "motore", "sforzo", "vista", "rilievo", "casi", "esito"))
-    print("-" * 108)
+    print("-" * 118)
     for etichetta, p, dato in righe:
         if p is None:
             print("%-40s NON VALIDA: %s" % (etichetta, dato))
@@ -114,12 +123,12 @@ def main():
         esito, taglie = dato
         dettaglio = " ".join("%s %d/%d" % (t, g, n)
                              for t, (g, n) in sorted(taglie.items()))
-        print("%-40s %-7s %-7s %-10s %-10s %-9d %d/%d (%.2f)   %s" % (
+        print("%-40s %-17s %-7s %-10s %-10s %-9d %d/%d (%.2f)   %s" % (
             etichetta, p[0], p[1], p[2], p[3], esito["casi_valutati"],
             esito["giusti"], esito["casi_valutati"], esito["accuratezza"],
             dettaglio))
 
-    print("-" * 108)
+    print("-" * 118)
     pavimento = scorer.pavimento_posizionale(gold)
     print("pavimento posizionale sul dataset attuale (%d casi): %.2f"
           % (len(validi), pavimento["accuratezza"]))

@@ -103,12 +103,14 @@ distinzione, che era esattamente lo scopo dichiarato dell'item 9.
 
 **Un motore solo.** Tutte le corse di questo documento usano `gpt-5.6-sol`.
 
-Il 01/08/2026 e' stato tentato un confronto con la famiglia Llama, ed e' andato
-come racconta `esito-famiglie.md`: `llama3.2` non ha passato la porta di
-ammissibilita' scritta prima, quindi le sue tre corse **non entrano in nessun
-numero di questo file** e il limite qui sopra **resta aperto**. La via per
-interrogare un secondo motore adesso pero' esiste e funziona: `run_model.py
---motore oss`.
+Il 01/08/2026 io ho tentato il confronto con due motori locali, e
+`esito-famiglie.md` racconta come e' andata. `llama3.2` ha mancato due porte su
+tre e `qwen2.5-coder:7b` ne ha mancata una, quindi **nessuna delle loro sei corse
+entra in un numero di questo file** e il limite qui sopra **resta aperto**.
+
+La macchina per il confronto pero' adesso esiste e funziona: `run_model.py
+--motore oss` manda gli stessi prompt a un modello locale, e `tabella_corse.py`
+tiene i motori separati.
 
 **Dieci casi.** Restano pochi. Con sei ripetizioni per condizione i numeri sono
 stabili, ma la copertura del compito e' stretta.

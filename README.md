@@ -171,11 +171,13 @@ Quello che la prova **non** dimostra e' elencato in fondo a `esito-scala.md` e v
 citato insieme al risultato: dieci casi soli, la famiglia di casi che cade
 sovrarappresentata, e **un motore solo**.
 
-Quest'ultimo e' stato attaccato il 01/08/2026 e non e' caduto: `llama3.2` non ha
-passato la porta di ammissibilita' scritta prima, sbagliando anche in condizione
-forte, quindi le sue corse non entrano in nessun numero qui sopra. Il conto sta
-in `esito-famiglie.md`, e `run_model.py --motore oss` resta pronto per un motore
-piu' capace.
+Io ho attaccato quest'ultimo limite il 01/08/2026 e non e' caduto. Due motori
+locali hanno mancato la porta di ammissibilita' scritta prima, sbagliando anche
+in condizione forte: `llama3.2` fa 0.10, 0.40 e 0.50 di accuratezza,
+`qwen2.5-coder:7b` fa 0.80, 0.60 e 0.70, dove `gpt-5.6-sol` fa 1.00 e il tiro a
+indovinare prende 0.40. Nessuna delle loro sei corse entra nei numeri qui sopra.
+Il conto sta in `esito-famiglie.md`, e `run_model.py --motore oss` resta pronto
+per un motore piu' capace.
 
 La casella che restava vuota, ragionamento alto con frammento e rilievo
 impreciso, e' invece **piena**: e' la seconda riga della tabella, tre corse a

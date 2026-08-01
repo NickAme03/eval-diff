@@ -88,11 +88,13 @@ same mistake: judging whether the **cited code** changed instead of whether the
 
 Stated here rather than buried, because the numbers are small.
 
-- **One engine.** Every number above comes from `gpt-5.6-sol`. A comparison
-  against the Llama family was attempted on 2026-08-01 and **produced no usable
-  table**: `llama3.2` failed the admissibility gate that had been written
-  beforehand, getting the strong condition wrong too, so its runs are excluded
-  from every figure here. The account is in
+- **One engine.** Every number above comes from `gpt-5.6-sol`. I attempted a
+  cross-family comparison on 2026-08-01 with two local models, and it
+  **produced no usable table**. Both models failed the admissibility gate that
+  had been written beforehand, getting the strong condition wrong too:
+  `llama3.2` scores 0.10, 0.40 and 0.50, `qwen2.5-coder:7b` scores 0.80, 0.60
+  and 0.70, where `gpt-5.6-sol` scores 1.00 and guessing scores 0.40. None of
+  those six runs enters a figure above. The account is in
   [esito-famiglie.md](esito-famiglie.md), the gate in
   [criterio-abbandono-famiglie.md](criterio-abbandono-famiglie.md). The limit
   stands; the machinery to close it is in place.
