@@ -503,3 +503,44 @@ separate dalle tre di qwen2.5-coder.
 **La porta ha funzionato.** E' la prima volta in questo lavoro che un criterio
 scritto prima ferma le corse invece di autorizzarle, ed e' il caso in cui serve
 davvero: quando i dati sembrerebbero confermare.
+
+## Perche' questo tentativo si chiude qui, e cosa lo riaprirebbe
+
+Niccolo' ha deciso il 01/08/2026 di chiudere il confronto fra famiglie invece di
+inseguirlo, e la ragione sta nei dati sopra: **il blocco non e' la mancanza di un
+motore capace, e' che ogni via disponibile passa per un harness da agente, e
+l'harness ha dominato la misura tutte e quattro le volte.**
+
+I quattro allestimenti falliscono in quattro modi diversi, e nessuno dei quattro
+somiglia a "questo modello non capisce i diff":
+
+| allestimento | come fallisce |
+|---|---|
+| `llama3.2` | risponde quasi sempre la stessa etichetta |
+| `qwen2.5-coder:7b` | sfiora la soglia e non la tiene |
+| `qwen2.5-coder:14b` | emette **chiamate a strumenti** invece dell'etichetta |
+| `claude-opus-5` | oscilla di mezzo punto fra ripetizioni identiche |
+
+**Il segnale che chiude la strada e' il terzo.** Il modello locale piu' grande va
+**peggio** di quello piu' piccolo, e va peggio perche' riconosce gli strumenti che
+`codex exec` gli mette davanti e prova a usarli. In una prova di capacita' il
+modello piu' grande dovrebbe andare meglio. Qui la variabile che comanda non e'
+la capacita', e' quanto l'agente si mette in mezzo. Comprare un modello locale
+ancora piu' grande andrebbe con ragionevole probabilita' nella stessa direzione,
+quindi non si compra.
+
+**Cosa servirebbe davvero: una chiamata nuda al modello**, senza agente attorno.
+Su questa macchina non esiste. `claude --bare` la fornisce ma pretende una chiave
+di accesso a pagamento, e l'abbonamento in uso non ne ha una. Chi arriva qui con
+una chiave riapre l'item in mezz'ora, perche' tutto il resto e' costruito: le
+fixture, la gold derivata eseguendo, il criterio, le tre vie di `run_model.py` e
+la tabella che tiene separati gli allestimenti.
+
+**Cosa questo tentativo lascia, che non c'era ieri.** La macchina per interrogare
+un secondo motore, verificata. La prova che lo squilibrio del ragionamento non
+regge il risultato, misurata invece che supposta. E un difetto di metodo che
+prima non era visibile: **questa eval, cosi' com'e', misura allestimenti e non
+modelli**, e chiunque la citi deve dire quale allestimento.
+
+Il limite dichiarato in fondo a `esito-scala.md` resta quindi **aperto e
+documentato**, che e' una posizione diversa dall'essere aperto e basta.
