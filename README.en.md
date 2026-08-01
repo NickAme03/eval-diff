@@ -88,8 +88,14 @@ same mistake: judging whether the **cited code** changed instead of whether the
 
 Stated here rather than buried, because the numbers are small.
 
-- **One engine.** Two effort levels of `gpt-5.6-sol`. Nothing from another model
-  family has been tested.
+- **One engine.** Every number above comes from `gpt-5.6-sol`. A comparison
+  against the Llama family was attempted on 2026-08-01 and **produced no usable
+  table**: `llama3.2` failed the admissibility gate that had been written
+  beforehand, getting the strong condition wrong too, so its runs are excluded
+  from every figure here. The account is in
+  [esito-famiglie.md](esito-famiglie.md), the gate in
+  [criterio-abbandono-famiglie.md](criterio-abbandono-famiglie.md). The limit
+  stands; the machinery to close it is in place.
 - **Ten cases.** Stable across six repeats per condition, but narrow coverage.
 - **The failing family is over-represented.** All three cases that fail have the
   shape "the named function is untouched". What the eval measures reliably is
@@ -118,9 +124,14 @@ py -3 tabella_corse.py      # every run, rescored from the files
 Answers are a flat JSON object, `{"case_id": "label"}`. No rationales: the eval
 measures the classification and nothing else.
 
-`run_model.py` presents the cases to a model. Its three levers move one at a
-time, because otherwise a change in score cannot be attributed to anything:
+`run_model.py` presents the cases to a model. Its levers move one at a time,
+because otherwise a change in score cannot be attributed to anything:
 `--vista intera|frammento`, `--rilievo preciso|impreciso`, and `--config k=v`
 for reasoning effort.
+
+`--motore codex|oss` switches engine family: `oss` routes the same prompts to a
+local model served by ollama, through the same `codex exec` harness. It changes
+who answers and nothing else, which is the only reason the two columns can be
+compared at all.
 
 MIT licensed.

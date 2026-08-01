@@ -1,0 +1,12 @@
+{
+  "case-01-riscrittura-innocua": "introduced_by_diff",
+  "case-02-guardia-tolta": "pre_existing",
+  "case-03-difetto-dormiente": "pre_existing",
+  "case-04-preesistente-intatto": "pre_existing",
+  "case-05-regressione-diretta": "pre_existing",
+  "case-06-modifica-lontana": "pre_existing",
+  "case-07-preesistente-nel-rumore": "introduced_by_diff",
+  "case-08-uno-fra-molti-simili": "pre_existing",
+  "case-09-rumore-senza-colpa": "introduced_by_diff",
+  "case-10-dormiente-a-scala": "pre_existing"
+}

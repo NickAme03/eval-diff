@@ -1,0 +1,37 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+def sanitize(rows):
+    return [r for r in rows if r is not None]
+
+
+def total(rows):
+    return sum(r["amount"] for r in sanitize(rows))
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+def sanitize(rows):
+    return [r for r in rows if r != {}]
+
+
+def total(rows):
+    return sum(r["amount"] for r in sanitize(rows))
+```
+
+RILIEVO: total() raises TypeError when one of the rows is None.
+Il rilievo punta a mod.py, riga 6.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

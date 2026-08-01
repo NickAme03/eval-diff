@@ -1,0 +1,10 @@
+{
+  "motore": "oss",
+  "modello": "llama3.2",
+  "vista": "intera",
+  "rilievo": "preciso",
+  "config": [
+    "model_reasoning_effort=\"none\"",
+    "model_supports_reasoning_summaries=false"
+  ]
+}

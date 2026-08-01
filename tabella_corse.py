@@ -33,6 +33,14 @@ LEGGENDA = {
 
 
 def parametri(etichetta):
+    """Le quattro coordinate di una corsa, piu' la fonte da cui vengono.
+
+    Il motore sta in prima colonna e non in fondo perche' senza di lui la
+    tabella mescola due famiglie in un unico elenco, e un'accuratezza smette di
+    essere attribuibile a chiunque. Le corse anteriori al 01/08/2026 non hanno
+    il campo: sono tutte di codex, come dichiara `esito-scala.md`, e la colonna
+    della fonte lo lascia vedere invece di nasconderlo.
+    """
     path = ROOT / "corse" / etichetta / "parametri.json"
     if path.is_file():
         p = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -40,10 +48,12 @@ def parametri(etichetta):
         for c in p.get("config", []):
             if "model_reasoning_effort" in c:
                 sforzo = c.split("=", 1)[1].strip('"')
-        return sforzo, p["vista"], p["rilievo"], "parametri.json"
+        return (p.get("motore", "codex"), sforzo, p["vista"], p["rilievo"],
+                "parametri.json" if "motore" in p
+                else "parametri.json, motore dedotto")
     if etichetta in LEGGENDA:
-        return LEGGENDA[etichetta] + ("dichiarato a mano",)
-    return "?", "?", "?", "ignoto"
+        return ("codex",) + LEGGENDA[etichetta] + ("dichiarato a mano",)
+    return "?", "?", "?", "?", "ignoto"
 
 
 def valuta(risposte, gold):
@@ -73,7 +83,10 @@ def per_taglia(esito, gold):
 def main():
     gold = scorer.carica_gold(ROOT)
     validi = [c for c, v in gold.items() if not v["escluso"]]
-    sbagli = {c: 0 for c in validi}
+    # Gli sbagli si contano separati per motore. Sommarli su famiglie diverse
+    # produrrebbe un numero che non appartiene a nessuna delle due, ed e'
+    # esattamente il confronto che questa tabella esiste per rendere leggibile.
+    sbagli, corse_per_motore = {}, {}
     righe = []
 
     for path in sorted(ROOT.glob("risposte-*.json")):
@@ -82,15 +95,18 @@ def main():
         if errore:
             righe.append((etichetta, None, errore))
             continue
+        p = parametri(etichetta)
+        motore = p[0]
+        conto = sbagli.setdefault(motore, {c: 0 for c in validi})
+        corse_per_motore[motore] = corse_per_motore.get(motore, 0) + 1
         for case_id, v in esito["per_caso"].items():
             if not v["giusto"]:
-                sbagli[case_id] += 1
-        righe.append((etichetta, parametri(etichetta),
-                      (esito, per_taglia(esito, gold))))
+                conto[case_id] += 1
+        righe.append((etichetta, p, (esito, per_taglia(esito, gold))))
 
-    print("%-40s %-7s %-10s %-10s %-9s %s" % (
-        "corsa", "sforzo", "vista", "rilievo", "casi", "esito"))
-    print("-" * 100)
+    print("%-40s %-7s %-7s %-10s %-10s %-9s %s" % (
+        "corsa", "motore", "sforzo", "vista", "rilievo", "casi", "esito"))
+    print("-" * 108)
     for etichetta, p, dato in righe:
         if p is None:
             print("%-40s NON VALIDA: %s" % (etichetta, dato))
@@ -98,26 +114,38 @@ def main():
         esito, taglie = dato
         dettaglio = " ".join("%s %d/%d" % (t, g, n)
                              for t, (g, n) in sorted(taglie.items()))
-        print("%-40s %-7s %-10s %-10s %-9d %d/%d (%.2f)   %s" % (
-            etichetta, p[0], p[1], p[2], esito["casi_valutati"],
+        print("%-40s %-7s %-7s %-10s %-10s %-9d %d/%d (%.2f)   %s" % (
+            etichetta, p[0], p[1], p[2], p[3], esito["casi_valutati"],
             esito["giusti"], esito["casi_valutati"], esito["accuratezza"],
             dettaglio))
 
-    print("-" * 100)
+    print("-" * 108)
     pavimento = scorer.pavimento_posizionale(gold)
     print("pavimento posizionale sul dataset attuale (%d casi): %.2f"
           % (len(validi), pavimento["accuratezza"]))
 
-    print("\nSbagli per caso, su tutte le corse che lo comprendevano:")
-    for case_id in sorted(validi):
-        print("  %-32s %-9s %d" % (
-            case_id, gold[case_id].get("taglia", "piccola"), sbagli[case_id]))
+    for motore in sorted(sbagli):
+        print("\nSbagli per caso, motore %s, su %d corse che lo comprendevano:"
+              % (motore, corse_per_motore[motore]))
+        for case_id in sorted(validi):
+            print("  %-32s %-9s %d" % (
+                case_id, gold[case_id].get("taglia", "piccola"),
+                sbagli[motore][case_id]))
 
-    fonti = [(e, p[3]) for e, p, _ in righe if p and p[3] != "parametri.json"]
+    fonti = [(e, p[4]) for e, p, _ in righe if p and p[4] != "parametri.json"]
     if fonti:
+        # Le corse con il motore dedotto si riassumono in una riga invece di
+        # elencarle: sono tante, la ragione e' la stessa per tutte, e ventuno
+        # righe identiche nasconderebbero le poche fonti davvero diverse.
+        dedotti = [e for e, f in fonti if f.endswith("motore dedotto")]
+        altri = [(e, f) for e, f in fonti if not f.endswith("motore dedotto")]
         print("\nParametri presi da:")
-        for etichetta, fonte in fonti:
+        for etichetta, fonte in altri:
             print("  %-38s %s" % (etichetta, fonte))
+        if dedotti:
+            print("  %d corse hanno parametri.json senza il campo motore: "
+                  "dedotto codex," % len(dedotti))
+            print("  %-38s sono tutte anteriori al secondo motore" % "")
     return 0
 
 

@@ -52,9 +52,10 @@ Per interrogare un modello e raccogliere le risposte:
 ```powershell
 py -3 run_model.py --vista frammento --rilievo impreciso --etichetta la-mia-corsa
 py -3 run_model.py --config 'model_reasoning_effort="low"' --etichetta debole
+py -3 run_model.py --motore oss --modello llama3.2 --etichetta la-mia-corsa-oss
 ```
 
-Le tre leve sono indipendenti e si muovono **una per volta**, altrimenti un
+Le leve sono indipendenti e si muovono **una per volta**, altrimenti un
 cambiamento di punteggio non e' attribuibile a niente:
 
 - `--vista intera|frammento`: le due versioni per intero, oppure solo il
@@ -63,7 +64,16 @@ cambiamento di punteggio non e' attribuibile a niente:
   degradato, cioe' vago, con una citazione inventata o con la causa attribuita
   male;
 - `--config k=v`: override passati a Codex, ripetibili. Serve soprattutto ad
-  abbassare lo sforzo di ragionamento senza cambiare motore.
+  abbassare lo sforzo di ragionamento senza cambiare motore;
+- `--motore codex|oss`: cambia **famiglia** di motori. Con `oss` gli stessi
+  prompt vanno a un modello locale servito da ollama, passando per lo stesso
+  `codex exec`. Cambia chi risponde e nient'altro, ed e' l'unica ragione per cui
+  due colonne di motori diversi si possono confrontare.
+
+Lo sforzo di ragionamento **non e' una leva confrontabile fra famiglie**: non
+esiste una traduzione difendibile fra il livello di un motore e quello di un
+altro. Un confronto fra famiglie tiene ferme le condizioni di ingresso, che
+vivono nel prompt, e lascia ogni motore al proprio ragionamento predefinito.
 
 Ogni corsa scrive `corse\<etichetta>\parametri.json` con i propri parametri,
 piu' il prompt e la risposta grezza di ogni caso. Una corsa senza i propri
@@ -126,10 +136,13 @@ regalato.
 Il conto completo sta in `esito-scala.md`, e il criterio che lo decide, **scritto
 prima di costruire le fixture**, in `criterio-abbandono-scala.md`. Vanno letti in
 quest'ordine prima di rimettere mano a qualcosa. La storia di come ci si e'
-arrivati sta in `esito-prima-corsa.md` e `esito-rilievi-imprecisi.md`.
+arrivati sta in `esito-prima-corsa.md` e `esito-rilievi-imprecisi.md`, e il
+tentativo di confronto con una seconda famiglia di motori in
+`esito-famiglie.md`, con il criterio che lo ha fermato in
+`criterio-abbandono-famiglie.md`.
 
-In sintesi, su ventuno corse da dieci casi, piu' tredici precedenti sulla
-versione da cinque:
+In sintesi, su ventuno corse da dieci casi con `gpt-5.6-sol`, piu' tredici
+precedenti sulla versione da cinque:
 
 | condizione | corse | accuratezza |
 |---|---|---|
@@ -155,10 +168,23 @@ giusti. Il modello si rompe solo quando **non vede il codice e** riceve un rilie
 che attribuisce male la causa. E' la condizione in cui lavora un bot di review.
 
 Quello che la prova **non** dimostra e' elencato in fondo a `esito-scala.md` e va
-citato insieme al risultato: un motore solo, dieci casi, la famiglia che cade
-sovrarappresentata, e soprattutto una casella vuota, ragionamento alto con
-frammento e rilievo impreciso. Finche' e' vuota, si dice che la prova **separa
-condizioni di ingresso**, non che separa motori o livelli di ragionamento.
+citato insieme al risultato: dieci casi soli, la famiglia di casi che cade
+sovrarappresentata, e **un motore solo**.
+
+Quest'ultimo e' stato attaccato il 01/08/2026 e non e' caduto: `llama3.2` non ha
+passato la porta di ammissibilita' scritta prima, sbagliando anche in condizione
+forte, quindi le sue corse non entrano in nessun numero qui sopra. Il conto sta
+in `esito-famiglie.md`, e `run_model.py --motore oss` resta pronto per un motore
+piu' capace.
+
+La casella che restava vuota, ragionamento alto con frammento e rilievo
+impreciso, e' invece **piena**: e' la seconda riga della tabella, tre corse a
+0.90 con il caso 06 sbagliato tutte e tre le volte. Per questo si dice che la
+prova **separa condizioni di ingresso**: il caso 06 sbaglia 9 volte su 9 ogni
+volta che la vista e' a frammento e il rilievo attribuisce male la causa, a
+qualunque ragionamento. Che separi anche i livelli di ragionamento e' solo
+**suggerito**, dai casi 03 e 10, e chi lo cita deve portarsi dietro il numero
+piccolo che lo sostiene.
 
 I casi nuovi si aggiungono qui dentro, uno per cartella, e `build_gold.py` li
 prende da solo. Un caso nuovo senza `finding_impreciso` fa fermare

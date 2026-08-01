@@ -17,6 +17,7 @@ docstring.
 
 Uso:  py -3 run_model.py [--modello NOME] [--etichetta NOME]
                         [--vista intera|frammento] [--rilievo preciso|impreciso]
+                        [--motore codex|oss]
 """
 import argparse
 import difflib
@@ -162,7 +163,18 @@ def trova_codex():
     return trovato
 
 
-def interroga(prompt, modello, cartella_lavoro, file_risposta, config=()):
+# Un modello locale servito da ollama rifiuta i parametri di ragionamento che
+# codex manda per impostazione predefinita, e la chiamata muore con
+# `"llama3.2" does not support thinking` senza produrre nessun file. Queste due
+# righe non sono una scelta sperimentale, sono il requisito del provider: senza,
+# la corsa non parte affatto. Stanno nel codice e non nella riga di comando
+# perche' dimenticarle non produce un numero diverso, produce zero risposte.
+CONFIG_OSS = ("model_reasoning_effort=\"none\"",
+              "model_supports_reasoning_summaries=false")
+
+
+def interroga(prompt, modello, cartella_lavoro, file_risposta, config=(),
+              motore="codex"):
     # Cancellare prima di chiamare, e non dopo. Senza questo, una chiamata che
     # fallisce lascia in piedi il file del giro precedente e la funzione lo
     # restituisce come se fosse la risposta di adesso: un errore che si
@@ -174,6 +186,8 @@ def interroga(prompt, modello, cartella_lavoro, file_risposta, config=()):
                "-o", str(file_risposta), "-"]
     for coppia in config:
         comando[2:2] = ["-c", coppia]
+    if motore == "oss":
+        comando[2:2] = ["--oss", "--local-provider", "ollama"]
     if modello:
         comando[2:2] = ["-m", modello]
     proc = subprocess.run(comando, input=prompt, capture_output=True,
@@ -203,7 +217,20 @@ def main():
                          "ripetibile. Serve per esempio ad abbassare lo sforzo "
                          "di ragionamento senza cambiare modello: "
                          "--config model_reasoning_effort=\"low\"")
+    ap.add_argument("--motore", default="codex", choices=("codex", "oss"),
+                    help="quale famiglia di motori interrogare: codex per il "
+                         "predefinito di codex, oss per un modello locale "
+                         "servito da ollama. Cambia solo chi risponde: il "
+                         "prompt e le tre leve restano identici, ed e' l'unico "
+                         "modo perche' le due colonne siano confrontabili")
     args = ap.parse_args()
+
+    # Il config effettivo, non quello chiesto: le due righe che il provider
+    # locale impone finiscono in parametri.json come tutto il resto, altrimenti
+    # la corsa risulterebbe fatta con parametri che non sono quelli veri.
+    config = list(args.config)
+    if args.motore == "oss":
+        config += [c for c in CONFIG_OSS if c not in config]
 
     corsa = CORSE / args.etichetta
     corsa.mkdir(parents=True, exist_ok=True)
@@ -214,10 +241,11 @@ def main():
     # settimana nessuno sa piu' con che vista, che rilievo e che sforzo di
     # ragionamento sia stata fatta, e il numero non vale niente.
     (corsa / "parametri.json").write_text(json.dumps({
+        "motore": args.motore,
         "modello": args.modello or "predefinito del config",
         "vista": args.vista,
         "rilievo": args.rilievo,
-        "config": args.config,
+        "config": config,
     }, indent=2, ensure_ascii=False), encoding="utf-8")
 
     risposte, mancanti = {}, []
@@ -228,7 +256,7 @@ def main():
 
         grezza, errore = interroga(
             prompt, args.modello, lavoro, corsa / ("%s.risposta.txt" % case_id),
-            args.config)
+            config, args.motore)
         if grezza is None:
             mancanti.append((case_id, "nessuna risposta: %s" % errore[-300:]))
             print("%-32s -> nessuna risposta" % case_id)
