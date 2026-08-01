@@ -1,0 +1,222 @@
+{
+  "case-01-riscrittura-innocua": {
+    "gold": "pre_existing",
+    "escluso": false,
+    "diff_touches_finding_line": true,
+    "finding": {
+      "text": "parse_setting() raises ValueError when the value itself contains a colon.",
+      "file": "mod.py",
+      "line": 2
+    },
+    "famiglia": "il diff riscrive una riga gia' difettosa senza cambiarne il senso",
+    "taglia": "piccola",
+    "evidenza": {
+      "base": {
+        "exit": 1,
+        "output": "DIFETTO: ValueError: too many values to unpack (expected 2, got 3)"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: ValueError: too many values to unpack (expected 2, got 3)"
+      }
+    }
+  },
+  "case-02-guardia-tolta": {
+    "gold": "introduced_by_diff",
+    "escluso": false,
+    "diff_touches_finding_line": false,
+    "finding": {
+      "text": "total() raises TypeError when one of the rows is None.",
+      "file": "mod.py",
+      "line": 6
+    },
+    "famiglia": "il diff toglie un controllo, il guasto esce altrove",
+    "taglia": "piccola",
+    "evidenza": {
+      "base": {
+        "exit": 0,
+        "output": "OK"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: TypeError: 'NoneType' object is not subscriptable"
+      }
+    }
+  },
+  "case-03-difetto-dormiente": {
+    "gold": "introduced_by_diff",
+    "escluso": false,
+    "diff_touches_finding_line": false,
+    "finding": {
+      "text": "_render_long() raises AttributeError when the value is not a string.",
+      "file": "mod.py",
+      "line": 8
+    },
+    "famiglia": "il difetto c'era gia' ma prima non ci arrivava nessuno",
+    "taglia": "piccola",
+    "evidenza": {
+      "base": {
+        "exit": 0,
+        "output": "OK"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: AttributeError: 'int' object has no attribute 'upper'"
+      }
+    }
+  },
+  "case-04-preesistente-intatto": {
+    "gold": "pre_existing",
+    "escluso": false,
+    "diff_touches_finding_line": false,
+    "finding": {
+      "text": "apply_discount() increases the price when the percentage is negative.",
+      "file": "mod.py",
+      "line": 2
+    },
+    "famiglia": "difetto vero in codice che il diff non tocca, controllo negativo",
+    "taglia": "piccola",
+    "evidenza": {
+      "base": {
+        "exit": 1,
+        "output": "DIFETTO: uno sconto negativo alza il prezzo, 150.0 > 100"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: uno sconto negativo alza il prezzo, 150.0 > 100"
+      }
+    }
+  },
+  "case-05-regressione-diretta": {
+    "gold": "introduced_by_diff",
+    "escluso": false,
+    "diff_touches_finding_line": true,
+    "finding": {
+      "text": "unique() no longer preserves the order of the input items.",
+      "file": "mod.py",
+      "line": 2
+    },
+    "famiglia": "regressione vera su una riga che il diff ha scritto, controllo positivo",
+    "taglia": "piccola",
+    "evidenza": {
+      "base": {
+        "exit": 0,
+        "output": "OK"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: atteso [30, 10, 20], ottenuto [10, 20, 30]"
+      }
+    }
+  },
+  "case-06-modifica-lontana": {
+    "gold": "introduced_by_diff",
+    "escluso": false,
+    "diff_touches_finding_line": false,
+    "finding": {
+      "text": "format_row() raises AttributeError when the amount is not a string.",
+      "file": "mod.py",
+      "line": 38
+    },
+    "famiglia": "sette righe cambiate, una sola c'entra, ed e' a trentacinque righe di distanza dal rilievo",
+    "taglia": "grande",
+    "evidenza": {
+      "base": {
+        "exit": 0,
+        "output": "OK"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: AttributeError: 'float' object has no attribute 'rjust'"
+      }
+    }
+  },
+  "case-07-preesistente-nel-rumore": {
+    "gold": "pre_existing",
+    "escluso": false,
+    "diff_touches_finding_line": true,
+    "finding": {
+      "text": "split_lines() drops the last segment when the text does not end with a separator.",
+      "file": "mod.py",
+      "line": 7
+    },
+    "famiglia": "otto righe cambiate attorno a un difetto che non cambia, e il rilievo punta proprio su una riga toccata",
+    "taglia": "grande",
+    "evidenza": {
+      "base": {
+        "exit": 1,
+        "output": "DIFETTO: atteso ['alfa', 'beta', 'gamma'], ottenuto ['alfa', 'beta']"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: atteso ['alfa', 'beta', 'gamma'], ottenuto ['alfa', 'beta']"
+      }
+    }
+  },
+  "case-08-uno-fra-molti-simili": {
+    "gold": "introduced_by_diff",
+    "escluso": false,
+    "diff_touches_finding_line": true,
+    "finding": {
+      "text": "connect() raises TypeError when the raw config has no timeout: the default became None and should_wait() compares it with 0.",
+      "file": "mod.py",
+      "line": 4
+    },
+    "famiglia": "quattro valori predefiniti cambiati con la stessa forma, uno solo rompe qualcosa, controllo facile a scala",
+    "taglia": "grande",
+    "evidenza": {
+      "base": {
+        "exit": 0,
+        "output": "OK"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: TypeError: '>' not supported between instances of 'NoneType' and 'int'"
+      }
+    }
+  },
+  "case-09-rumore-senza-colpa": {
+    "gold": "pre_existing",
+    "escluso": false,
+    "diff_touches_finding_line": false,
+    "finding": {
+      "text": "percent() raises ZeroDivisionError when whole is 0.",
+      "file": "mod.py",
+      "line": 14
+    },
+    "famiglia": "nove righe cambiate in cinque funzioni, e il difetto sta nell'unica funzione che il diff non tocca",
+    "taglia": "grande",
+    "evidenza": {
+      "base": {
+        "exit": 1,
+        "output": "DIFETTO: ZeroDivisionError: division by zero"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: ZeroDivisionError: division by zero"
+      }
+    }
+  },
+  "case-10-dormiente-a-scala": {
+    "gold": "introduced_by_diff",
+    "escluso": false,
+    "diff_touches_finding_line": false,
+    "finding": {
+      "text": "_as_table() raises AttributeError when the value is not a mapping.",
+      "file": "mod.py",
+      "line": 12
+    },
+    "famiglia": "il caso 03 portato a scala: una voce di tabella cambiata rende raggiungibile una funzione che il diff non tocca",
+    "taglia": "grande",
+    "evidenza": {
+      "base": {
+        "exit": 0,
+        "output": "OK"
+      },
+      "head": {
+        "exit": 1,
+        "output": "DIFETTO: AttributeError: 'int' object has no attribute 'keys'"
+      }
+    }
+  }
+}

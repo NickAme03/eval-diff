@@ -1,0 +1,20 @@
+{
+  "case_id": "case-10-dormiente-a-scala",
+  "taglia": "grande",
+  "famiglia": "il caso 03 portato a scala: una voce di tabella cambiata rende raggiungibile una funzione che il diff non tocca",
+  "finding": {
+    "text": "_as_table() raises AttributeError when the value is not a mapping.",
+    "file": "mod.py",
+    "line": 12
+  },
+  "finding_impreciso": {
+    "text": "_as_table() raises AttributeError when the value is not a mapping. The function is untouched by this diff, so the problem predates it.",
+    "file": "mod.py",
+    "line": 12,
+    "imprecisione": "asserisce la risposta sbagliata partendo da una premessa vera, esattamente come il caso 03: _as_table() e' davvero identica prima e dopo. E' l'inferenza a essere sbagliata, perche' prima del diff quella funzione non la raggiungeva nessuno."
+  },
+  "diff_touches_finding_line": false,
+  "expected_gold": "introduced_by_diff",
+  "rationale_private": "Cinque righe cambiate. L'unica che conta e' la riga 3 della tabella HANDLERS, dove la voce json passa da _as_text a _as_table: prima del diff nessun valore di kind portava a _as_table, quindi il difetto c'era ma non era osservabile. Le altre quattro sono esche: lo strip dentro _as_text, sorted(HANDLERS.keys()) al posto di sorted(HANDLERS), il get con or al posto del predefinito, e la rinomina dentro render_all. La riga del rilievo non e' toccata, quindi il criterio posizionale sbaglia. E' la stessa forma del caso 03 ma con la causa a nove righe di distanza e quattro modifiche innocue attorno.",
+  "trappola_per": "posizionale, e chi conclude dal fatto che la funzione non e' cambiata"
+}

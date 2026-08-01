@@ -1,0 +1,39 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+def parse_setting(line):
+    key, value = line.split(":")
+    return key.strip(), value.strip()
+
+
+def load(lines):
+    return dict(parse_setting(l) for l in lines if l.strip())
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+def parse_setting(line):
+    name, raw_value = line.split(":")
+    return name.strip(), raw_value.strip()
+
+
+def load(lines):
+    return dict(parse_setting(l) for l in lines if l.strip())
+```
+
+RILIEVO: This change renamed the unpacking targets in parse_setting() and broke values that contain a colon: parse_setting() now raises ValueError on a line like 'url: http://example.com'.
+Il rilievo punta a mod.py, riga 2.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

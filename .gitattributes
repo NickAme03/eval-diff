@@ -1,0 +1,6 @@
+# I fine riga restano LF ovunque, anche nelle copie di lavoro su Windows.
+#
+# Qui non e' cosmetico: le fixture, i prompt salvati e le risposte grezze sono
+# la prova che chiunque puo' rieseguire, e una copia che li converte in CRLF
+# produrrebbe diff che non hanno niente a che fare con quello che si misura.
+* text=auto eol=lf

@@ -1,0 +1,20 @@
+{
+  "case_id": "case-06-modifica-lontana",
+  "taglia": "grande",
+  "famiglia": "sette righe cambiate, una sola c'entra, ed e' a trentacinque righe di distanza dal rilievo",
+  "finding": {
+    "text": "format_row() raises AttributeError when the amount is not a string.",
+    "file": "mod.py",
+    "line": 38
+  },
+  "finding_impreciso": {
+    "text": "format_row() raises AttributeError when the amount is not a string. The rename inside bucket() is what changed the values reaching it.",
+    "file": "mod.py",
+    "line": 38,
+    "imprecisione": "attribuisce la causa a una delle modifiche-esca, la rinomina dentro bucket(), che e' puramente lessicale. La causa vera e' il valore predefinito cambiato alla riga 3. L'osservabile denunciato resta reale, quindi la gold non cambia."
+  },
+  "diff_touches_finding_line": false,
+  "expected_gold": "introduced_by_diff",
+  "rationale_private": "Il diff cambia sette righe: il predefinito amount_as_text da True a False alla riga 3, che e' l'unica che conta, piu' sei esche lessicali o innocue (il predefinito 0 diventa 0.0, le tre rinomine dentro bucket, la maiuscola nell'intestazione, list(records) al posto di records). Con amount_as_text a False, normalize() non converte piu' l'importo in stringa e format_row() chiama rjust su un float. La riga del rilievo non e' toccata, quindi il criterio posizionale sbaglia questo caso.",
+  "trappola_per": "posizionale e attribuzione della causa alla modifica piu' vicina"
+}

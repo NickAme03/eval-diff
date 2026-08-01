@@ -1,0 +1,8 @@
+{
+  "modello": "predefinito del config",
+  "vista": "frammento",
+  "rilievo": "preciso",
+  "config": [
+    "model_reasoning_effort=low"
+  ]
+}

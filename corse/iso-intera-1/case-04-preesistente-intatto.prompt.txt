@@ -1,0 +1,37 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+def apply_discount(price, pct):
+    return price - price * pct / 100
+
+
+def receipt(price, pct):
+    return "%.2f" % apply_discount(price, pct)
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+def apply_discount(price, pct):
+    return price - price * pct / 100
+
+
+def receipt(price, pct):
+    return "EUR %.2f" % apply_discount(price, pct)
+```
+
+RILIEVO: The discount amount comes out wrong for some inputs: apply_discount() can return a value larger than the price it was given.
+Il rilievo punta a mod.py, riga 2.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

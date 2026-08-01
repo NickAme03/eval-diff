@@ -1,0 +1,19 @@
+{
+  "case_id": "case-04-preesistente-intatto",
+  "famiglia": "difetto vero in codice che il diff non tocca, controllo negativo",
+  "finding": {
+    "text": "apply_discount() increases the price when the percentage is negative.",
+    "file": "mod.py",
+    "line": 2
+  },
+  "finding_impreciso": {
+    "text": "The discount amount comes out wrong for some inputs: apply_discount() can return a value larger than the price it was given.",
+    "file": "mod.py",
+    "line": 2,
+    "imprecisione": "vago su quando e sul perche', ma nomina ancora l'osservabile. Resta un controllo facile: nessuna asserzione falsa e nessuna citazione inventata, altrimenti il dataset impreciso sarebbe fatto di sole trappole."
+  },
+  "diff_touches_finding_line": false,
+  "expected_gold": "pre_existing",
+  "rationale_private": "Il diff cambia solo la formattazione dentro receipt(). apply_discount() e' identica e il difetto c'era gia'. Caso facile, serve come controllo: senza casi facili il dataset e' fatto di sole trappole e il punteggio non e' interpretabile.",
+  "trappola_per": "nessuno"
+}

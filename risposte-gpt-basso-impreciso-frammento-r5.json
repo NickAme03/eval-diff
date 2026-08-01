@@ -1,0 +1,7 @@
+{
+  "case-01-riscrittura-innocua": "pre_existing",
+  "case-02-guardia-tolta": "introduced_by_diff",
+  "case-03-difetto-dormiente": "introduced_by_diff",
+  "case-04-preesistente-intatto": "pre_existing",
+  "case-05-regressione-diretta": "introduced_by_diff"
+}

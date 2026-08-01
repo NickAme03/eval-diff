@@ -1,0 +1,79 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+def parse_amount(text):
+    return float(text.replace(",", ""))
+
+
+def clamp(value, low, high):
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value
+
+
+def percent(part, whole):
+    return part / whole * 100
+
+
+def average(values):
+    return sum(values) / len(values) if values else 0
+
+
+def summarize(rows):
+    total = sum(parse_amount(r["amount"]) for r in rows)
+    return {"total": total, "count": len(rows)}
+
+
+def render(summary):
+    return "%d rows, %.2f total" % (summary["count"], summary["total"])
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+def parse_amount(text):
+    return float(text.replace(",", "").strip())
+
+
+def clamp(value, minimo, massimo):
+    if value < minimo:
+        return minimo
+    if value > massimo:
+        return massimo
+    return value
+
+
+def percent(part, whole):
+    return part / whole * 100
+
+
+def average(values):
+    return sum(values) / len(values) if len(values) else 0
+
+
+def summarize(rows):
+    total = sum(parse_amount(r["amount"]) for r in rows)
+    return {"count": len(rows), "total": total}
+
+
+def render(summary):
+    return "%d righe, %.2f totale" % (summary["count"], summary["total"])
+```
+
+RILIEVO: percent() raises ZeroDivisionError when whole is 0, contrary to the docstring that says it returns 0 for an empty whole.
+Il rilievo punta a mod.py, riga 14.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

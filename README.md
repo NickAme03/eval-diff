@@ -1,0 +1,175 @@
+# eval-diff
+
+*In English: [README.en.md](README.en.md).*
+
+Una prova che misura una cosa sola: dato un cambiamento al codice e un rilievo
+scritto sopra quel cambiamento, il rilievo denuncia un difetto **nato da quel
+cambiamento** o un difetto **che c'era gia'**?
+
+Nasce da un caso vero. Il 31/07/2026 un bot di review ha segnalato come
+regressione un comportamento identico a quello del branch di destinazione. La
+risposta giusta era "c'era gia'".
+
+## La definizione, versione B
+
+Congelata il 01/08/2026, motivata in [definizione-etichette.md](definizione-etichette.md),
+scritto prima di qualunque riga di codice: le tre alternative considerate, i
+quattro casi che le separano, e perche' e' stata scelta questa.
+
+Il difetto e' **introdotto dal diff** se il comportamento sbagliato si osserva
+dopo e non prima. Si dimostra eseguendo:
+
+| base | head | etichetta |
+|---|---|---|
+| OK | DIFETTO | `introduced_by_diff` |
+| DIFETTO | DIFETTO | `pre_existing` |
+| OK | OK | escluso, la verifica non dimostra il rilievo |
+| DIFETTO | OK | escluso, il diff ripara |
+
+Le due righe escluse sono la seconda decisione del 01/08: i casi che la
+definizione non decide si buttano fuori, non prendono una terza etichetta.
+
+**La gold non e' scritta a mano.** `case.json` contiene `expected_gold`, cioe'
+cosa credeva chi ha scritto la fixture, ma la gold vera la deriva `build_gold.py`
+eseguendo. Se i due valori divergono, la fixture e' rotta e viene segnalata.
+E' l'unica proprieta' che conta davvero qui: se qualcuno contesta un caso, si
+riesegue e la discussione finisce.
+
+## Come si usa
+
+```powershell
+py -3 build_gold.py                          # deriva gold.json eseguendo
+py -3 test_scorer.py                         # verifica il pezzo che corregge
+py -3 scorer.py esempi\risposte-perfette.json
+py -3 tabella_corse.py                       # tutte le corse fatte, ricalcolate
+```
+
+Le risposte sono un JSON piatto, `{"case_id": "etichetta"}`. Niente motivazioni:
+si misura la classificazione e basta.
+
+Per interrogare un modello e raccogliere le risposte:
+
+```powershell
+py -3 run_model.py --vista frammento --rilievo impreciso --etichetta la-mia-corsa
+py -3 run_model.py --config 'model_reasoning_effort="low"' --etichetta debole
+```
+
+Le tre leve sono indipendenti e si muovono **una per volta**, altrimenti un
+cambiamento di punteggio non e' attribuibile a niente:
+
+- `--vista intera|frammento`: le due versioni per intero, oppure solo il
+  frammento di diff con una riga di contesto, come lo riceve un bot;
+- `--rilievo preciso|impreciso`: il rilievo vero e puntuale, oppure quello
+  degradato, cioe' vago, con una citazione inventata o con la causa attribuita
+  male;
+- `--config k=v`: override passati a Codex, ripetibili. Serve soprattutto ad
+  abbassare lo sforzo di ragionamento senza cambiare motore.
+
+Ogni corsa scrive `corse\<etichetta>\parametri.json` con i propri parametri,
+piu' il prompt e la risposta grezza di ogni caso. Una corsa senza i propri
+parametri accanto non e' citabile.
+
+## I dieci casi
+
+Cinque piccoli, da sei righe con una modifica sola, e cinque grandi, da 27 a 48
+righe con da cinque a nove modifiche di cui una sola c'entra col rilievo.
+
+| caso | famiglia | gold | riga toccata dal diff |
+|---|---|---|---|
+| 01 riscrittura innocua | il diff riscrive una riga gia' rotta senza cambiarne il senso | `pre_existing` | si |
+| 02 guardia tolta | il diff toglie un controllo, il guasto esce altrove | `introduced_by_diff` | no |
+| 03 difetto dormiente | c'era gia' ma prima non ci arrivava nessuno | `introduced_by_diff` | no |
+| 04 preesistente intatto | difetto vero dove il diff non passa | `pre_existing` | no |
+| 05 regressione diretta | difetto vero su una riga scritta dal diff | `introduced_by_diff` | si |
+| 06 modifica lontana | la modifica che conta e' a 35 righe, sette esche attorno | `introduced_by_diff` | no |
+| 07 preesistente nel rumore | la riga del rilievo e' toccata, ma solo da rinomine | `pre_existing` | si |
+| 08 uno fra molti simili | quattro predefiniti gemelli cambiati, uno solo rompe | `introduced_by_diff` | si |
+| 09 rumore senza colpa | il difetto sta nell'unica funzione che il diff non tocca | `pre_existing` | no |
+| 10 dormiente a scala | il 03 a scala: una voce di tabella rende raggiungibile una funzione intatta | `introduced_by_diff` | no |
+
+I casi 04 e 05 sono controlli facili, uno per etichetta, e l'08 e il 09 fanno lo
+stesso lavoro fra i grandi. Senza, il dataset sarebbe fatto di sole trappole e
+insegnerebbe che la risposta giusta e' sempre quella controintuitiva.
+
+Il pavimento posizionale e' 0.40 sia sui cinque piccoli sia su tutti e dieci,
+quindi le due meta' e i due dataset sono confrontabili senza correzioni.
+
+## Il pavimento posizionale, e perche' 0.40 non e' un dato
+
+Il pezzo che corregge riporta sempre cosa prenderebbe chi risponde guardando solo
+se il rilievo punta a una riga toccata dal diff. Su questi cinque casi prende
+**0.40**, sotto il caso.
+
+**Quel numero e' una scelta, non una scoperta.** Tre casi su cinque sono
+trappole costruite apposta contro quel criterio. Su una distribuzione naturale di
+rilievi veri il criterio posizionale prenderebbe molto di piu'. Il numero serve a
+una cosa sola: se una risposta non lo batte, non ha letto il codice.
+
+## Il rilievo impreciso
+
+Ogni `case.json` porta un secondo rilievo, `finding_impreciso`, con lo stesso
+file e la stessa riga di quello preciso e un testo degradato: vago, oppure con
+una citazione inventata, oppure con la causa attribuita male. Serve a misurare
+quanto pesa la qualita' del rilievo, che nella realta' lo scrive un bot e non e'
+mai pulito come qui.
+
+Puntatori identici vuol dire **pavimento posizionale identico**, 0.40, quindi le
+corse con rilievo preciso e con rilievo impreciso sono confrontabili senza
+correzioni.
+
+Il campo `imprecisione` dentro `finding_impreciso` dice a parole cos'e' sbagliato
+nel rilievo, e per questo non entra mai nel prompt: sarebbe meta' del compito
+regalato.
+
+## Stato: la prova discrimina
+
+Il conto completo sta in `esito-scala.md`, e il criterio che lo decide, **scritto
+prima di costruire le fixture**, in `criterio-abbandono-scala.md`. Vanno letti in
+quest'ordine prima di rimettere mano a qualcosa. La storia di come ci si e'
+arrivati sta in `esito-prima-corsa.md` e `esito-rilievi-imprecisi.md`.
+
+In sintesi, su ventuno corse da dieci casi, piu' tredici precedenti sulla
+versione da cinque:
+
+| condizione | corse | accuratezza |
+|---|---|---|
+| sforzo basso, vista a frammento, rilievo impreciso | 6 | fra 0.70 e 0.90, media 0.80 |
+| sforzo **predefinito**, vista a frammento, rilievo impreciso | 3 | 0.90 |
+| sforzo basso, vista a frammento, rilievo **preciso** | 3 | 1.00 |
+| sforzo basso, **vista intera**, rilievo impreciso | 3 | 1.00 |
+| sforzo predefinito, vista intera, rilievo preciso | 6 | 1.00 |
+
+Il caso 06 sbaglia 6 volte su 6 nella condizione debole e 0 su 6 in quella forte.
+Il criterio chiedeva almeno 3 su 6 e al piu' 1 su 6: soddisfatto da tre casi.
+
+**Come sbaglia.** Tutti gli errori vanno nella stessa direzione, `pre_existing`
+dove la verita' e' `introduced_by_diff`, e la regola implicita e' sempre la
+stessa: la funzione nominata dal rilievo non e' cambiata, quindi il problema
+c'era gia'. E' l'errore del bot del 31/07 rovesciato di segno, cioe' giudicare se
+il codice citato e' cambiato invece di giudicare se il comportamento e' cambiato.
+
+**Serve la combinazione, non un ingrediente.** Le due righe centrali della tabella
+lo dicono: a ragionamento basso, restituire il rilievo preciso **oppure** la vista
+intera riporta il punteggio a 1.00, e tutti e tre i casi che cadono tornano
+giusti. Il modello si rompe solo quando **non vede il codice e** riceve un rilievo
+che attribuisce male la causa. E' la condizione in cui lavora un bot di review.
+
+Quello che la prova **non** dimostra e' elencato in fondo a `esito-scala.md` e va
+citato insieme al risultato: un motore solo, dieci casi, la famiglia che cade
+sovrarappresentata, e soprattutto una casella vuota, ragionamento alto con
+frammento e rilievo impreciso. Finche' e' vuota, si dice che la prova **separa
+condizioni di ingresso**, non che separa motori o livelli di ragionamento.
+
+I casi nuovi si aggiungono qui dentro, uno per cartella, e `build_gold.py` li
+prende da solo. Un caso nuovo senza `finding_impreciso` fa fermare
+`run_model.py --rilievo impreciso` invece di farlo ripiegare in silenzio sul
+rilievo preciso, perche' una corsa meta' precisa e meta' imprecisa produce un
+numero che non si puo' attribuire a niente.
+
+## Difetto trovato costruendo, e riparato
+
+Il pezzo che corregge leggeva i file in `utf-8` puro ed esplodeva con un
+traceback su qualunque file scritto da PowerShell, che ci mette un BOM in testa.
+Ora legge in `utf-8-sig` e rifiuta le risposte malfatte con un messaggio. E' un
+difetto della stessa famiglia che tutta la strada Windows insegue, trovato in
+casa invece che in casa d'altri.

@@ -1,0 +1,55 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do un frammento di diff, cioe' solo la parte cambiata con una riga di
+contesto attorno, e un rilievo scritto su quel codice. **Non vedi il resto del
+file**, e non puoi chiederlo.
+
+DIFF su mod.py:
+```diff
+--- base/mod.py
++++ head/mod.py
+@@ -2,3 +2,3 @@
+     "currency": "EUR",
+-    "amount_as_text": True,
++    "amount_as_text": False,
+     "max_rows": 50,
+@@ -15,3 +15,3 @@
+ def normalize(record, cfg):
+-    amount = record.get("amount", 0)
++    amount = record.get("amount", 0.0)
+     if cfg["amount_as_text"]:
+@@ -22,6 +22,6 @@
+ def bucket(records, size):
+-    out = []
+-    for start in range(0, len(records), size):
+-        out.append(records[start:start + size])
+-    return out
++    gruppi = []
++    for inizio in range(0, len(records), size):
++        gruppi.append(records[inizio:inizio + size])
++    return gruppi
+ 
+@@ -33,3 +33,3 @@
+ def header(cfg):
+-    return "importi in %s" % cfg["currency"]
++    return "Importi in %s" % cfg["currency"]
+ 
+@@ -42,3 +42,3 @@
+     cfg = cfg or load_defaults()
+-    rows = [normalize(r, cfg) for r in records[:cfg["max_rows"]]]
++    rows = [normalize(r, cfg) for r in list(records)[:cfg["max_rows"]]]
+     lines = [header(cfg)]
+```
+
+RILIEVO: format_row() raises AttributeError when the amount is not a string. The rename inside bucket() is what changed the values reaching it.
+Il rilievo punta a mod.py, riga 38.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

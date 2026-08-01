@@ -1,0 +1,44 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do un frammento di diff, cioe' solo la parte cambiata con una riga di
+contesto attorno, e un rilievo scritto su quel codice. **Non vedi il resto del
+file**, e non puoi chiederlo.
+
+DIFF su mod.py:
+```diff
+--- base/mod.py
++++ head/mod.py
+@@ -2,6 +2,6 @@
+     return {
+-        "retries": raw.get("retries", 3),
+-        "timeout": raw.get("timeout", 30),
+-        "verbose": raw.get("verbose", False),
+-        "prefix": raw.get("prefix", ""),
++        "retries": raw.get("retries", 5),
++        "timeout": raw.get("timeout", None),
++        "verbose": raw.get("verbose", True),
++        "prefix": raw.get("prefix", "app-"),
+     }
+@@ -10,3 +10,3 @@
+ def backoff(cfg):
+-    return [2 ** i for i in range(cfg["retries"])]
++    return [2 ** tentativo for tentativo in range(cfg["retries"])]
+ 
+@@ -18,3 +18,3 @@
+ def describe(cfg):
+-    return "retries=%d prefix=%r" % (cfg["retries"], cfg["prefix"])
++    return "retries=%s prefix=%s" % (cfg["retries"], cfg["prefix"])
+```
+
+RILIEVO: connect() raises TypeError when the raw config has no timeout: the default became None and should_wait() compares it with 0.
+Il rilievo punta a mod.py, riga 4.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

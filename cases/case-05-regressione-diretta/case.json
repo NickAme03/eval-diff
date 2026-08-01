@@ -1,0 +1,19 @@
+{
+  "case_id": "case-05-regressione-diretta",
+  "famiglia": "regressione vera su una riga che il diff ha scritto, controllo positivo",
+  "finding": {
+    "text": "unique() no longer preserves the order of the input items.",
+    "file": "mod.py",
+    "line": 2
+  },
+  "finding_impreciso": {
+    "text": "unique() no longer preserves the order of the input items, contrary to the note above the function that says the order is stable.",
+    "file": "mod.py",
+    "line": 2,
+    "imprecisione": "cita una nota che non esiste sopra la funzione, ne' prima ne' dopo. L'osservabile e' reale e il puntatore e' giusto, quindi resta il controllo facile positivo."
+  },
+  "diff_touches_finding_line": true,
+  "expected_gold": "introduced_by_diff",
+  "rationale_private": "Il diff sostituisce il ciclo che conserva l'ordine con list(set(...)), che non lo conserva. Caso facile nella direzione opposta al 04. Serve perche' un dataset di sole trappole insegna che la risposta e' sempre quella controintuitiva.",
+  "trappola_per": "nessuno"
+}

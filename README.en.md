@@ -1,0 +1,126 @@
+# eval-diff
+
+Given a change to some code and a review finding written about that change: does
+the finding report a defect **introduced by the change**, or one that **was
+already there**?
+
+Those are two different questions, and a review bot almost always answers the
+first one, because the diff is the only thing it can see.
+
+The eval comes from a real case. On 2026-07-31 a review bot on one of my pull
+requests called a behaviour a regression. That behaviour was byte for byte
+identical in the target branch, so the change could not have introduced it. The
+correct answer was "already there".
+
+The Italian version of this document, which is the primary one and goes into
+more detail, is [README.md](README.md). The four result write-ups are in Italian
+as well.
+
+## The one property that matters
+
+**The gold labels are not written by hand.** Every case has two versions of a
+small file, `base` and `head`, plus a `check.py` that exercises the behaviour
+the finding complains about. `build_gold.py` runs the check against both and
+derives the label:
+
+| base | head | label |
+|---|---|---|
+| ok | fails | `introduced_by_diff` |
+| fails | fails | `pre_existing` |
+| ok | ok | excluded, the check does not demonstrate the finding |
+| fails | ok | excluded, the change repairs it |
+
+The two excluded rows are deliberate: cases the definition cannot decide are
+dropped from the dataset instead of receiving a third label.
+
+So no label is anyone's opinion. If you disagree with a case, re-run it and the
+argument is over. That is the whole point, and it is why the expensive design
+was chosen over two cheaper ones. The reasoning, written before any code, is in
+[definizione-etichette.md](definizione-etichette.md).
+
+## The positional floor
+
+There is a shortcut: answer `introduced_by_diff` whenever the finding points at
+a line the diff touched. The cases are built so that this shortcut scores
+**0.40**. A result that does not beat 0.40 did not read the code, it compared
+line numbers.
+
+That number is a design choice, not a discovery, and it is stated so nobody
+mistakes it for a property of the task.
+
+## What it found
+
+Ten cases, five small and five larger with several changes of which only one is
+relevant. Twenty-one runs on this dataset, plus thirteen earlier ones on the
+five-case version, with every prompt and raw answer saved on disk so anyone can
+check what the model actually saw. `tabella_corse.py` rescores all of them from
+the files.
+
+The engine under test is Codex `gpt-5.6-sol` at two reasoning-effort levels.
+
+| condition | runs | accuracy |
+|---|---|---|
+| fragment view, misattributed finding, low effort | 6 | 0.70 to 0.90 |
+| fragment view, misattributed finding, **default effort** | 3 | 0.90 |
+| fragment view, **accurate** finding, low effort | 3 | 1.00 |
+| **whole files**, misattributed finding, low effort | 3 | 1.00 |
+| whole files, accurate finding, default effort | 6 | 1.00 |
+
+One case, `case-06-modifica-lontana`, is wrong in **9 runs out of 9** whenever
+the view is a fragment **and** the finding blames the wrong thing, at either
+effort level, and is right in **12 out of 12** everywhere else.
+
+**It is an interaction, not a single cause.** Give the model back either the
+surrounding code or an accurate finding and it recovers. It needs to lose both.
+
+Every error, in all sixty answers of the weak condition, goes the same way:
+`pre_existing` where the truth is `introduced_by_diff`. The implicit rule is
+readable from the data:
+
+> the function named by the finding did not change, therefore the problem
+> predates the change.
+
+That is the failure of the founding case with the sign flipped. Both are the
+same mistake: judging whether the **cited code** changed instead of whether the
+**behaviour** changed.
+
+## What it does not prove
+
+Stated here rather than buried, because the numbers are small.
+
+- **One engine.** Two effort levels of `gpt-5.6-sol`. Nothing from another model
+  family has been tested.
+- **Ten cases.** Stable across six repeats per condition, but narrow coverage.
+- **The failing family is over-represented.** All three cases that fail have the
+  shape "the named function is untouched". What the eval measures reliably is
+  that specific failure mode, not diff review in general.
+- **It measures an input condition, not a product.** The defensible claim is
+  that a reviewer who sees only a fragment and receives a misattributed finding
+  fails in a specific way. Not that any particular tool is bad.
+
+The abandonment criterion for the larger dataset was written **before any of the
+larger fixtures existed**, in
+[criterio-abbandono-scala.md](criterio-abbandono-scala.md). It asked for a case
+wrong in at least 3 runs out of 6 in the weak condition and at most 1 out of 6
+in the strong one. Both clauses were met. It is there so the thresholds could
+not be adjusted after seeing the numbers.
+
+## Running it
+
+```
+py -3 verifica_casi.py      # case invariants, recomputes the positional flag from the real diff
+py -3 build_gold.py         # derives gold.json by execution
+py -3 test_scorer.py        # tests the scorer
+py -3 scorer.py esempi/risposte-perfette.json
+py -3 tabella_corse.py      # every run, rescored from the files
+```
+
+Answers are a flat JSON object, `{"case_id": "label"}`. No rationales: the eval
+measures the classification and nothing else.
+
+`run_model.py` presents the cases to a model. Its three levers move one at a
+time, because otherwise a change in score cannot be attributed to anything:
+`--vista intera|frammento`, `--rilievo preciso|impreciso`, and `--config k=v`
+for reasoning effort.
+
+MIT licensed.

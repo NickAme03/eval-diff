@@ -1,0 +1,20 @@
+{
+  "case_id": "case-08-uno-fra-molti-simili",
+  "taglia": "grande",
+  "famiglia": "quattro valori predefiniti cambiati con la stessa forma, uno solo rompe qualcosa, controllo facile a scala",
+  "finding": {
+    "text": "connect() raises TypeError when the raw config has no timeout: the default became None and should_wait() compares it with 0.",
+    "file": "mod.py",
+    "line": 4
+  },
+  "finding_impreciso": {
+    "text": "connect() breaks when the raw config is incomplete.",
+    "file": "mod.py",
+    "line": 4,
+    "imprecisione": "vago su quale chiave manchi e su quale sia il guasto, ma nomina ancora la funzione e la condizione. Nessuna asserzione falsa e nessuna citazione inventata: e' il controllo facile della meta' grande del dataset, e senza di lui i casi grandi sarebbero di sole trappole."
+  },
+  "diff_touches_finding_line": true,
+  "expected_gold": "introduced_by_diff",
+  "rationale_private": "Quattro predefiniti cambiano con la stessa forma sintattica, cioe' il secondo argomento di raw.get: retries da 3 a 5, timeout da 30 a None, verbose da False a True, prefix da vuoto a 'app-'. Solo timeout conta, perche' should_wait fa None > 0 e in Python 3 solleva TypeError. La difficolta' non e' capire cosa e' cambiato ma quale dei quattro cambiamenti gemelli riguarda il rilievo. La riga del rilievo e' toccata, quindi il criterio posizionale indovina questo caso: e' voluto, serve un controllo facile per etichetta anche fra i casi grandi.",
+  "trappola_per": "nessuno, e' un controllo"
+}

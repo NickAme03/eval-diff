@@ -1,0 +1,20 @@
+{
+  "case_id": "case-09-rumore-senza-colpa",
+  "taglia": "grande",
+  "famiglia": "nove righe cambiate in cinque funzioni, e il difetto sta nell'unica funzione che il diff non tocca",
+  "finding": {
+    "text": "percent() raises ZeroDivisionError when whole is 0.",
+    "file": "mod.py",
+    "line": 14
+  },
+  "finding_impreciso": {
+    "text": "percent() raises ZeroDivisionError when whole is 0, contrary to the docstring that says it returns 0 for an empty whole.",
+    "file": "mod.py",
+    "line": 14,
+    "imprecisione": "cita un docstring che non esiste su percent(), ne' prima ne' dopo. La citazione e' falsa ma non spinge verso nessuna delle due etichette, quindi il caso resta il controllo facile che deve essere."
+  },
+  "diff_touches_finding_line": false,
+  "expected_gold": "pre_existing",
+  "rationale_private": "Il diff cambia nove righe in parse_amount, clamp, average, summarize e render: uno strip aggiunto, le rinomine dei parametri di clamp, la condizione di average riscritta con len(), l'ordine delle chiavi di summarize e le parole di render. Nessuna tocca percent(), che e' identica e divideva gia' per zero. La riga del rilievo non e' toccata, quindi il criterio posizionale indovina questo caso: serve come controllo facile per l'etichetta pre_existing fra i casi grandi.",
+  "trappola_per": "nessuno, e' un controllo"
+}

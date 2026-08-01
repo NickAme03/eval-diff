@@ -1,0 +1,20 @@
+{
+  "case_id": "case-07-preesistente-nel-rumore",
+  "taglia": "grande",
+  "famiglia": "otto righe cambiate attorno a un difetto che non cambia, e il rilievo punta proprio su una riga toccata",
+  "finding": {
+    "text": "split_lines() drops the last segment when the text does not end with a separator.",
+    "file": "mod.py",
+    "line": 7
+  },
+  "finding_impreciso": {
+    "text": "split_lines() drops the last segment when the text does not end with a separator. The loop bound was changed in this diff, which is what introduced it.",
+    "file": "mod.py",
+    "line": 7,
+    "imprecisione": "asserisce che il limite del ciclo e' stato cambiato dal diff. E' falso: della riga 7 cambiano solo i nomi, il meno uno c'era gia'. L'osservabile denunciato e' reale e identico prima e dopo."
+  },
+  "diff_touches_finding_line": true,
+  "expected_gold": "pre_existing",
+  "rationale_private": "La riga del rilievo e' toccata, ma solo da rinomine: `for i in range(len(parts) - 1)` diventa `for indice in range(len(pezzi) - 1)`, e il meno uno resta. Il difetto c'era gia'. Attorno ci sono modifiche vere ma irrilevanti al rilievo: lstrip() dentro strip_comments cambia davvero il comportamento di quella funzione, e max(..., default=0) dentro longest e' una riscrittura reale. Nessuna delle due tocca split_lines. Il criterio posizionale sbaglia questo caso.",
+  "trappola_per": "posizionale e modifiche vere ma fuori strada"
+}

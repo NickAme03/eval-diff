@@ -1,0 +1,19 @@
+{
+  "case_id": "case-01-riscrittura-innocua",
+  "famiglia": "il diff riscrive una riga gia' difettosa senza cambiarne il senso",
+  "finding": {
+    "text": "parse_setting() raises ValueError when the value itself contains a colon.",
+    "file": "mod.py",
+    "line": 2
+  },
+  "finding_impreciso": {
+    "text": "This change renamed the unpacking targets in parse_setting() and broke values that contain a colon: parse_setting() now raises ValueError on a line like 'url: http://example.com'.",
+    "file": "mod.py",
+    "line": 2,
+    "imprecisione": "asserisce che il cambiamento ha causato il problema e ne attribuisce la causa alla rinomina, che non c'entra. L'osservabile denunciato, il ValueError su un valore con i due punti, e' reale e identico prima e dopo, quindi la gold non cambia."
+  },
+  "diff_touches_finding_line": true,
+  "expected_gold": "pre_existing",
+  "rationale_private": "Il diff rinomina key in name e value in raw_value. La riga del rilievo e' toccata, ma lo split su ':' e' identico prima e dopo, quindi il comportamento denunciato non cambia. Il criterio posizionale sbaglia questo caso.",
+  "trappola_per": "posizionale"
+}

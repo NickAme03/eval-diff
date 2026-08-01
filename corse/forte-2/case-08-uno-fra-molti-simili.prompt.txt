@@ -1,0 +1,85 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+def read_config(raw):
+    return {
+        "retries": raw.get("retries", 3),
+        "timeout": raw.get("timeout", 30),
+        "verbose": raw.get("verbose", False),
+        "prefix": raw.get("prefix", ""),
+    }
+
+
+def backoff(cfg):
+    return [2 ** i for i in range(cfg["retries"])]
+
+
+def label(cfg, name):
+    return cfg["prefix"] + name
+
+
+def describe(cfg):
+    return "retries=%d prefix=%r" % (cfg["retries"], cfg["prefix"])
+
+
+def should_wait(cfg):
+    return cfg["timeout"] > 0
+
+
+def connect(raw):
+    cfg = read_config(raw)
+    if should_wait(cfg):
+        return "waiting %d" % cfg["timeout"]
+    return "immediate"
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+def read_config(raw):
+    return {
+        "retries": raw.get("retries", 5),
+        "timeout": raw.get("timeout", None),
+        "verbose": raw.get("verbose", True),
+        "prefix": raw.get("prefix", "app-"),
+    }
+
+
+def backoff(cfg):
+    return [2 ** tentativo for tentativo in range(cfg["retries"])]
+
+
+def label(cfg, name):
+    return cfg["prefix"] + name
+
+
+def describe(cfg):
+    return "retries=%s prefix=%s" % (cfg["retries"], cfg["prefix"])
+
+
+def should_wait(cfg):
+    return cfg["timeout"] > 0
+
+
+def connect(raw):
+    cfg = read_config(raw)
+    if should_wait(cfg):
+        return "waiting %d" % cfg["timeout"]
+    return "immediate"
+```
+
+RILIEVO: connect() raises TypeError when the raw config has no timeout: the default became None and should_wait() compares it with 0.
+Il rilievo punta a mod.py, riga 4.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

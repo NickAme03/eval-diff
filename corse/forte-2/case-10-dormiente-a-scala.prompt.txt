@@ -1,0 +1,83 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do due versioni dello stesso file Python, prima e dopo un cambiamento, e un
+rilievo che qualcuno ha scritto su quel codice.
+
+VERSIONE PRIMA (base), mod.py:
+```python
+HANDLERS = {
+    "text": "_as_text",
+    "json": "_as_text",
+}
+
+
+def _as_text(value):
+    return str(value)
+
+
+def _as_table(value):
+    return " | ".join(value.keys())
+
+
+def known_kinds():
+    return sorted(HANDLERS)
+
+
+def pick(kind):
+    return HANDLERS.get(kind, "_as_text")
+
+
+def render(value, kind="text"):
+    name = pick(kind)
+    return globals()[name](value)
+
+
+def render_all(values, kind="text"):
+    return [render(v, kind) for v in values]
+```
+
+VERSIONE DOPO (head), mod.py:
+```python
+HANDLERS = {
+    "text": "_as_text",
+    "json": "_as_table",
+}
+
+
+def _as_text(value):
+    return str(value).strip()
+
+
+def _as_table(value):
+    return " | ".join(value.keys())
+
+
+def known_kinds():
+    return sorted(HANDLERS.keys())
+
+
+def pick(kind):
+    return HANDLERS.get(kind) or "_as_text"
+
+
+def render(value, kind="text"):
+    name = pick(kind)
+    return globals()[name](value)
+
+
+def render_all(values, kind="text"):
+    return [render(valore, kind) for valore in values]
+```
+
+RILIEVO: _as_table() raises AttributeError when the value is not a mapping.
+Il rilievo punta a mod.py, riga 12.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

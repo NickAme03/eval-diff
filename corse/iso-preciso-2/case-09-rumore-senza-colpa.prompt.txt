@@ -1,0 +1,55 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do un frammento di diff, cioe' solo la parte cambiata con una riga di
+contesto attorno, e un rilievo scritto su quel codice. **Non vedi il resto del
+file**, e non puoi chiederlo.
+
+DIFF su mod.py:
+```diff
+--- base/mod.py
++++ head/mod.py
+@@ -1,10 +1,10 @@
+ def parse_amount(text):
+-    return float(text.replace(",", ""))
++    return float(text.replace(",", "").strip())
+ 
+ 
+-def clamp(value, low, high):
+-    if value < low:
+-        return low
+-    if value > high:
+-        return high
++def clamp(value, minimo, massimo):
++    if value < minimo:
++        return minimo
++    if value > massimo:
++        return massimo
+     return value
+@@ -17,3 +17,3 @@
+ def average(values):
+-    return sum(values) / len(values) if values else 0
++    return sum(values) / len(values) if len(values) else 0
+ 
+@@ -22,3 +22,3 @@
+     total = sum(parse_amount(r["amount"]) for r in rows)
+-    return {"total": total, "count": len(rows)}
++    return {"count": len(rows), "total": total}
+ 
+@@ -26,2 +26,2 @@
+ def render(summary):
+-    return "%d rows, %.2f total" % (summary["count"], summary["total"])
++    return "%d righe, %.2f totale" % (summary["count"], summary["total"])
+```
+
+RILIEVO: percent() raises ZeroDivisionError when whole is 0.
+Il rilievo punta a mod.py, riga 14.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

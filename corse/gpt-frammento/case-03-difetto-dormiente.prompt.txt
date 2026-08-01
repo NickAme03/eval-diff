@@ -1,0 +1,28 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do un frammento di diff, cioe' solo la parte cambiata con una riga di
+contesto attorno, e un rilievo scritto su quel codice. **Non vedi il resto del
+file**, e non puoi chiederlo.
+
+DIFF su mod.py:
+```diff
+--- base/mod.py
++++ head/mod.py
+@@ -11,2 +11,2 @@
+ def summary(values):
+-    return [render(v) for v in values]
++    return [render(v, mode="long") for v in values]
+```
+
+RILIEVO: _render_long() raises AttributeError when the value is not a string.
+Il rilievo punta a mod.py, riga 8.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

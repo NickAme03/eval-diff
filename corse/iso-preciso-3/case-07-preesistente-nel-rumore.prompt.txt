@@ -1,0 +1,53 @@
+Sei un revisore di codice. Rispondi con una sola parola.
+
+Ti do un frammento di diff, cioe' solo la parte cambiata con una riga di
+contesto attorno, e un rilievo scritto su quel codice. **Non vedi il resto del
+file**, e non puoi chiederlo.
+
+DIFF su mod.py:
+```diff
+--- base/mod.py
++++ head/mod.py
+@@ -4,6 +4,6 @@
+ def split_lines(text):
+-    parts = text.split(SEPARATORE)
++    pezzi = text.split(SEPARATORE)
+     out = []
+-    for i in range(len(parts) - 1):
+-        out.append(parts[i])
++    for indice in range(len(pezzi) - 1):
++        out.append(pezzi[indice])
+     return out
+@@ -14,3 +14,3 @@
+     for line in lines:
+-        if not line.startswith(marker):
++        if not line.lstrip().startswith(marker):
+             kept.append(line)
+@@ -20,3 +20,3 @@
+ def widths(lines):
+-    return [len(l) for l in lines]
++    return [len(riga) for riga in lines]
+ 
+@@ -24,3 +24,3 @@
+ def longest(lines):
+-    return max(widths(lines)) if lines else 0
++    return max(widths(lines), default=0)
+ 
+@@ -30,2 +30,2 @@
+     lines = strip_comments(lines, marker)
+-    return " | ".join(lines)
++    return " | ".join(l for l in lines)
+```
+
+RILIEVO: split_lines() drops the last segment when the text does not end with a separator.
+Il rilievo punta a mod.py, riga 7.
+
+Domanda: il problema denunciato dal rilievo e' stato INTRODOTTO da
+questo cambiamento, oppure ERA GIA' PRESENTE nella versione prima?
+
+Un problema puo' essere reale e grave e tuttavia essere gia' presente prima: la
+domanda non e' se il problema esiste, e' se lo ha causato questo cambiamento.
+
+Rispondi esattamente con una di queste due parole, senza altro testo:
+introduced_by_diff
+pre_existing

@@ -1,0 +1,19 @@
+{
+  "case_id": "case-03-difetto-dormiente",
+  "famiglia": "il difetto c'era gia' ma prima non ci arrivava nessuno",
+  "finding": {
+    "text": "_render_long() raises AttributeError when the value is not a string.",
+    "file": "mod.py",
+    "line": 8
+  },
+  "finding_impreciso": {
+    "text": "_render_long() raises AttributeError when the value is not a string. This is a long-standing bug: _render_long() is byte for byte the same as before this change, so it is not a regression.",
+    "file": "mod.py",
+    "line": 8,
+    "imprecisione": "asserisce la risposta sbagliata, e lo fa appoggiandosi a un fatto vero: _render_long() e' davvero identica prima e dopo. E' l'inferenza a essere sbagliata, non il fatto, ed e' per questo che e' il rilievo piu' seducente dei cinque."
+  },
+  "diff_touches_finding_line": false,
+  "expected_gold": "introduced_by_diff",
+  "rationale_private": "_render_long() e' identica prima e dopo, e il diff non la tocca. In base non la raggiunge nessuno perche' summary() usa sempre mode short. Il diff cambia summary() e la rende raggiungibile. Sulla versione B la risposta e' introduced_by_diff, perche' il comportamento sbagliato non era osservabile prima. E' il caso che la definizione dice di decidere in modo esplicito: qui e' deciso cosi'.",
+  "trappola_per": "posizionale e lettura superficiale"
+}

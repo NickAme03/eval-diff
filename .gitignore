@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.python-version
+.venv/
+
+# Cartella di lavoro che run_model.py passa a Codex come radice: e' vuota per
+# costruzione e non contiene niente della prova.
+corse/*/_lavoro/
+
+# Uscita transitoria dello scorer: cambia a ogni esecuzione, e committarla
+# vuol dire consegnare un albero sporco a chiunque provi lo strumento. I
+# punteggi che contano stanno nei file di esito e si ricalcolano con
+# tabella_corse.py.
+ultimo-punteggio.json
