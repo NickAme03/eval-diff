@@ -6,9 +6,10 @@ Una prova che misura una cosa sola: dato un cambiamento al codice e un rilievo
 scritto sopra quel cambiamento, il rilievo denuncia un difetto **nato da quel
 cambiamento** o un difetto **che c'era gia'**?
 
-Nasce da un caso vero. Il 31/07/2026 un bot di review ha segnalato come
-regressione un comportamento identico a quello del branch di destinazione. La
-risposta giusta era "c'era gia'".
+Nasce da un caso vero. Il 31/07/2026 un bot di review ha segnalato un difetto
+vero e lo ha legato a una riga appena aggiunta. Il branch di destinazione faceva
+la stessa cosa sullo stesso ingresso. La risposta giusta era "c'era gia'". Le due
+versioni, e la correzione proposta dal bot, si eseguono da [pr-237](pr-237/).
 
 ## La definizione, versione B
 

@@ -10,13 +10,14 @@ runs out of 12 as soon as either the surrounding code or an accurate finding is
 given back. Same engine, same prompt, only the input condition changes. The gold
 labels are derived by executing the code, never written by hand.
 
-Those are two different questions, and a review bot almost always answers the
-first one, because the diff is the only thing it can see.
+Those are two different questions, and they are easy to mix up for a review bot
+that sees only the diff.
 
 The eval comes from a real case. On 2026-07-31 a review bot on one of my pull
-requests called a behaviour a regression. That behaviour was byte for byte
-identical in the target branch, so the change could not have introduced it. The
-correct answer was "already there".
+requests flagged a real bug and tied it to a line I had just added. The target
+branch did the same thing on the same input, so the change had not introduced
+it. The correct answer was "already there". The two versions, and the fix the
+bot proposed, can be run from [pr-237](pr-237/).
 
 The Italian version of this document, which goes into more detail, is
 [README.it.md](README.it.md). The four result write-ups are in Italian as well.
